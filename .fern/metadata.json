@@ -1,5 +1,5 @@
 {
-    "cliVersion": "5.226.0",
+    "cliVersion": "5.228.0",
     "generatorName": "fernapi/fern-typescript-node-sdk",
     "generatorVersion": "3.54.0",
     "generatorConfig": {
@@ -34,6 +34,6 @@
             }
         }
     },
-    "originGitCommit": "1dbfcce235dc6c72c02d9eb89ae1b8e10d1bce64",
+    "originGitCommit": "f8987f1e983039fc4c8c1a5b15b621b351a1da9e",
     "sdkVersion": "0.0.0-dev"
 }
