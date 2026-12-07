@@ -179,7 +179,7 @@ export class AgentsClient {
      *         connectors: [{
      *                 "type": "agent",
      *                 "registry": {
-     *                     "id": "pubmed-expert"
+     *                     "id": "@corti/pubmed-expert"
      *                 }
      *             }, {
      *                 "type": "mcp",
@@ -212,11 +212,7 @@ export class AgentsClient {
      *                         "code"
      *                     ]
      *                 }
-     *             }],
-     *         labels: {
-     *             "team": "coding",
-     *             "env": "prod"
-     *         }
+     *             }]
      *     })
      */
     public create(
@@ -469,7 +465,7 @@ export class AgentsClient {
      *         connectors: [{
      *                 "type": "agent",
      *                 "registry": {
-     *                     "id": "pubmed-expert"
+     *                     "id": "@corti/pubmed-expert"
      *                 }
      *             }]
      *     })

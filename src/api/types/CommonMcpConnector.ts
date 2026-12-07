@@ -9,7 +9,7 @@ export interface CommonMcpConnector {
     type: "mcp";
     /** Display name for the MCP connector. Present on inline connectors; registry-sourced connectors take presentation metadata from the registry entry. */
     name?: string;
-    /** MCP server endpoint URL. Present on inline connectors; registry-sourced connectors bundle their servers in the registry payload instead. */
+    /** MCP server endpoint URL. Present on inline connectors; registry-sourced connectors bundle their servers in the registry version's `config` instead. */
     url?: string;
     /** Registry source of the connector. Present only on registry-sourced connectors; inline connectors omit `registry` entirely. */
     registry?: Corti.AgenticRegistryConnectorReferenceResolved;

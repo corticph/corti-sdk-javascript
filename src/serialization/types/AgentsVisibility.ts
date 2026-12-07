@@ -5,8 +5,8 @@ import * as core from "../../core/index.js";
 import type * as serializers from "../index.js";
 
 export const AgentsVisibility: core.serialization.Schema<serializers.AgentsVisibility.Raw, Corti.AgentsVisibility> =
-    core.serialization.enum_(["private", "unlisted", "public"]);
+    core.serialization.enum_(["private"]);
 
 export declare namespace AgentsVisibility {
-    export type Raw = "private" | "unlisted" | "public";
+    export type Raw = "private";
 }

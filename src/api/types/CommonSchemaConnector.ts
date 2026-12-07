@@ -11,7 +11,7 @@ export interface CommonSchemaConnector {
     name?: string;
     /** What the tool does. Read by the LLM to decide when to call it. */
     description?: string;
-    /** JSON Schema defining the tool's output shape. Present on inline connectors; registry-sourced connectors carry bundled schema definitions in the registry payload instead. */
+    /** JSON Schema defining the tool's output shape. Present on inline connectors; registry-sourced connectors carry bundled schema definitions in the registry version's `config` instead. */
     schema?: Record<string, unknown>;
     /** If set, `complete`/`input_required` terminate the loop in that state after validating and storing the data part (no further LLM call). `send` is non-terminal: it validates and stores the data part, delivers it to the user as a data part, and continues the loop. */
     transition?: Corti.CommonSchemaConnectorTransition;

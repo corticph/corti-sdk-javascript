@@ -8,7 +8,7 @@ import type * as Corti from "../index.js";
 export interface CommonAgentConnector {
     type: "agent";
     agentId?: Corti.CommonAgentIdValue;
-    /** Registry source of the connector. Present only on registry-sourced connectors; inline connectors omit `registry` entirely. For `agent`-type registry connectors, the registry entry's `payload.systemPrompt` is required and always exposed by the API. */
+    /** Registry source of the connector. Present only on registry-sourced connectors; inline connectors omit `registry` entirely. For `agent`-type registry connectors, the registry entry's `config.systemPrompt` is required and always exposed by the API. */
     registry?: Corti.AgenticRegistryConnectorReferenceResolved;
     /**
      * Server-generated connector identifier (prefixed UUIDv7). Stable across PATCH
