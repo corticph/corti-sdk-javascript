@@ -10,10 +10,12 @@ export const StreamConfigKeyterms: core.serialization.ObjectSchema<
     Corti.StreamConfigKeyterms
 > = core.serialization.object({
     terms: core.serialization.list(StreamConfigKeytermsTermsItem).optional(),
+    vocabularyId: core.serialization.string().optional(),
 });
 
 export declare namespace StreamConfigKeyterms {
     export interface Raw {
         terms?: StreamConfigKeytermsTermsItem.Raw[] | null;
+        vocabularyId?: string | null;
     }
 }

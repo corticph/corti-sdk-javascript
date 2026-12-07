@@ -10,10 +10,12 @@ export const TranscriptsCreateRequestKeyterms: core.serialization.ObjectSchema<
     Corti.TranscriptsCreateRequestKeyterms
 > = core.serialization.object({
     terms: core.serialization.list(TranscriptsCreateRequestKeytermsTermsItem).optional(),
+    vocabularyId: core.serialization.string().optional(),
 });
 
 export declare namespace TranscriptsCreateRequestKeyterms {
     export interface Raw {
         terms?: TranscriptsCreateRequestKeytermsTermsItem.Raw[] | null;
+        vocabularyId?: string | null;
     }
 }
