@@ -13,6 +13,7 @@ import { StreamClient } from "./api/resources/stream/client/Client.js";
 import { TemplatesClient } from "./api/resources/templates/client/Client.js";
 import { TranscribeClient } from "./api/resources/transcribe/client/Client.js";
 import { TranscriptsClient } from "./api/resources/transcripts/client/Client.js";
+import { VocabulariesClient } from "./api/resources/vocabularies/client/Client.js";
 import type { BaseClientOptions, BaseRequestOptions } from "./BaseClient.js";
 import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } from "./BaseClient.js";
 
@@ -33,6 +34,7 @@ export class CortiClient {
     protected _codes: CodesClient | undefined;
     protected _documents: DocumentsClient | undefined;
     protected _languages: LanguagesClient | undefined;
+    protected _vocabularies: VocabulariesClient | undefined;
     protected _agents: AgentsClient | undefined;
     protected _stream: StreamClient | undefined;
     protected _transcribe: TranscribeClient | undefined;
@@ -76,6 +78,10 @@ export class CortiClient {
 
     public get languages(): LanguagesClient {
         return (this._languages ??= new LanguagesClient(this._options));
+    }
+
+    public get vocabularies(): VocabulariesClient {
+        return (this._vocabularies ??= new VocabulariesClient(this._options));
     }
 
     public get agents(): AgentsClient {

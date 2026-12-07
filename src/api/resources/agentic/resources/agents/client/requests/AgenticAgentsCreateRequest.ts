@@ -45,11 +45,7 @@ import type * as Corti from "../../../../../../index.js";
  *                     ]
  *                 },
  *                 transition: "complete"
- *             }],
- *         labels: {
- *             "team": "coding",
- *             "env": "prod"
- *         }
+ *             }]
  *     }
  */
 export interface AgenticAgentsCreateRequest {
@@ -67,5 +63,4 @@ export interface AgenticAgentsCreateRequest {
     lifecycle?: Corti.AgentsLifecycle;
     /** Connectors to attach at creation. Defaults to an empty array. */
     connectors?: Corti.CommonConnectorCreateRequest[];
-    labels?: Corti.AgentsLabels;
 }

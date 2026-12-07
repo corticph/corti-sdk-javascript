@@ -10,10 +10,12 @@ export const TranscribeConfigKeyterms: core.serialization.ObjectSchema<
     Corti.TranscribeConfigKeyterms
 > = core.serialization.object({
     terms: core.serialization.list(TranscribeConfigKeytermsTermsItem).optional(),
+    vocabularyId: core.serialization.string().optional(),
 });
 
 export declare namespace TranscribeConfigKeyterms {
     export interface Raw {
         terms?: TranscribeConfigKeytermsTermsItem.Raw[] | null;
+        vocabularyId?: string | null;
     }
 }
