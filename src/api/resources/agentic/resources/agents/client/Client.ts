@@ -182,36 +182,11 @@ export class AgentsClient {
      *                     "id": "@corti/pubmed-expert"
      *                 }
      *             }, {
-     *                 "type": "mcp",
-     *                 "name": "policybot",
-     *                 "url": "https://mcp.example.com",
-     *                 "auth": {
-     *                     "type": "oauth2",
-     *                     "scope": "read:policies",
-     *                     "tokenUrl": "https://app.corti.ai/oauth/token"
-     *                 }
+     *                 type: "registry",
+     *                 name: "policybot"
      *             }, {
-     *                 "type": "schema",
-     *                 "name": "submit_code",
-     *                 "description": "Submit the final ICD-10 code for the encounter along with a confidence score.",
-     *                 "transition": "complete",
-     *                 "schema": {
-     *                     "type": "object",
-     *                     "properties": {
-     *                         "code": {
-     *                             "type": "string",
-     *                             "description": "The selected ICD-10 code."
-     *                         },
-     *                         "confidence": {
-     *                             "type": "number",
-     *                             "minimum": 0,
-     *                             "maximum": 1
-     *                         }
-     *                     },
-     *                     "required": [
-     *                         "code"
-     *                     ]
-     *                 }
+     *                 type: "registry",
+     *                 name: "submit_code"
      *             }]
      *     })
      */

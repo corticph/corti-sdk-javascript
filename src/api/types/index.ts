@@ -142,6 +142,8 @@ export * from "./CommonMessage.js";
 export * from "./CommonMessageIdValue.js";
 export * from "./CommonNextPageToken.js";
 export * from "./CommonPart.js";
+export * from "./CommonRegistryConnectorCreate.js";
+export * from "./CommonRegistryConnectorProvisioned.js";
 export * from "./CommonRole.js";
 export * from "./CommonSchemaConnector.js";
 export * from "./CommonSchemaConnectorCreate.js";

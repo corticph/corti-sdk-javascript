@@ -32,7 +32,7 @@ describe("AgentsClient", () => {
                     connectors: [
                         {
                             id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-                            type: "mcp",
+                            type: "registry",
                             auth: [
                                 {
                                     type: "oauth2",
@@ -40,7 +40,7 @@ describe("AgentsClient", () => {
                                     tokenUrl: "https://app.corti.ai/oauth/token",
                                 },
                             ],
-                            registry: { id: "@corti/pubmed-expert", version: "1.0.0" },
+                            name: "pubmed-expert",
                         },
                     ],
                     labels: { key: "value" },
@@ -76,7 +76,7 @@ describe("AgentsClient", () => {
                     connectors: [
                         {
                             id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-                            type: "mcp",
+                            type: "registry",
                             auth: [
                                 {
                                     type: "oauth2",
@@ -84,10 +84,7 @@ describe("AgentsClient", () => {
                                     tokenUrl: "https://app.corti.ai/oauth/token",
                                 },
                             ],
-                            registry: {
-                                id: "@corti/pubmed-expert",
-                                version: "1.0.0",
-                            },
+                            name: "pubmed-expert",
                         },
                     ],
                     labels: {
@@ -175,26 +172,8 @@ describe("AgentsClient", () => {
             lifecycle: "persistent",
             connectors: [
                 { type: "agent", registry: { id: "@corti/pubmed-expert" } },
-                {
-                    type: "mcp",
-                    name: "policybot",
-                    url: "https://mcp.example.com",
-                    auth: { type: "oauth2", scope: "read:policies", tokenUrl: "https://app.corti.ai/oauth/token" },
-                },
-                {
-                    type: "schema",
-                    name: "submit_code",
-                    description: "Submit the final ICD-10 code for the encounter along with a confidence score.",
-                    transition: "complete",
-                    schema: {
-                        type: "object",
-                        properties: {
-                            code: { type: "string", description: "The selected ICD-10 code." },
-                            confidence: { type: "number", minimum: 0, maximum: 1 },
-                        },
-                        required: ["code"],
-                    },
-                },
+                { type: "registry", name: "policybot" },
+                { type: "registry", name: "submit_code" },
             ],
         };
         const rawResponseBody = {
@@ -246,35 +225,12 @@ describe("AgentsClient", () => {
                     },
                 },
                 {
-                    type: "mcp",
+                    type: "registry",
                     name: "policybot",
-                    url: "https://mcp.example.com",
-                    auth: {
-                        type: "oauth2",
-                        scope: "read:policies",
-                        tokenUrl: "https://app.corti.ai/oauth/token",
-                    },
                 },
                 {
-                    type: "schema",
+                    type: "registry",
                     name: "submit_code",
-                    description: "Submit the final ICD-10 code for the encounter along with a confidence score.",
-                    transition: "complete",
-                    schema: {
-                        type: "object",
-                        properties: {
-                            code: {
-                                type: "string",
-                                description: "The selected ICD-10 code.",
-                            },
-                            confidence: {
-                                type: "number",
-                                minimum: 0,
-                                maximum: 1,
-                            },
-                        },
-                        required: ["code"],
-                    },
                 },
             ],
         });
