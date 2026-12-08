@@ -15,4 +15,6 @@ export interface StreamFormatting {
     numericRanges?: Corti.StreamFormattingNumericRanges;
     /** Formatting for ordinals. */
     ordinals?: Corti.StreamFormattingOrdinals;
+    /** Formatting for roman numerals. */
+    romanNumerals?: Corti.StreamFormattingRomanNumerals;
 }
