@@ -23,7 +23,7 @@ export class TranscriptsClient {
     }
 
     /**
-     * Retrieves a list of transcripts for a given interaction. Transcripts are ordered based on their creation time. Default ordering (desc) will return the most recent transcript first in the list. Use query parameter `direction` to define the order of the list (`asc` for ascending and `desc` for descending).
+     * Retrieves a list of transcripts for a given interaction. Transcripts are ordered based on their creation time by default. Default ordering (desc) will return the most recent transcript first in the list. Use query parameter `sort` to choose the field and `direction` to define the order of the list (`asc` for ascending and `desc` for descending).
      *
      * @param {Corti.Uuid} id - The unique identifier of the interaction. Must be a valid UUID.
      * @param {Corti.TranscriptsListRequest} request
@@ -36,7 +36,9 @@ export class TranscriptsClient {
      * @throws {@link Corti.GatewayTimeoutError}
      *
      * @example
-     *     await client.transcripts.list("f47ac10b-58cc-4372-a567-0e02b2c3d479")
+     *     await client.transcripts.list("f47ac10b-58cc-4372-a567-0e02b2c3d479", {
+     *         recordingId: "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+     *     })
      */
     public list(
         id: Corti.Uuid,
@@ -51,9 +53,17 @@ export class TranscriptsClient {
         request: Corti.TranscriptsListRequest = {},
         requestOptions?: TranscriptsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Corti.TranscriptsListResponse>> {
-        const { full, direction } = request;
+        const { full, recordingId, sort, direction } = request;
         const _queryParams: Record<string, unknown> = {
             full,
+            recordingId,
+            sort:
+                sort != null
+                    ? serializers.TranscriptsListRequestSort.jsonOrThrow(sort, {
+                          unrecognizedObjectKeys: "strip",
+                          omitUndefined: true,
+                      })
+                    : undefined,
             direction:
                 direction != null
                     ? serializers.CommonSortingDirectionEnum.jsonOrThrow(direction, {
@@ -145,7 +155,7 @@ export class TranscriptsClient {
     }
 
     /**
-     * Create a transcript from an audio file uploaded to the interaction via `/recordings` endpoint.<br/><Note>Each interaction may have more than one audio file and transcript associated with it. Audio files up to 120 minutes in total audio duration and  150 MB in size may be used.<br/><br/>By default, requests will process synchronously for 25 seconds before timeout, upon which processing will continue asynchronously. Set the `async` parameter to true to receive the location header immediately and process the request asynchronously. Read more [here](https://docs.corti.ai/stt/transcripts).</Note>
+     * Create a transcript from an audio file uploaded to the interaction via `/recordings` endpoint.<br/><Note>Each interaction may have more than one audio file and transcript associated with it. Audio files up to 240 minutes in total audio duration and 500 MB in size may be used.<br/><br/>By default, requests will process synchronously for 25 seconds before timeout, upon which processing will continue asynchronously. Set the `async` parameter to true to receive the location header immediately and process the request asynchronously. Read more [here](https://docs.corti.ai/stt/transcripts).</Note>
      *
      * @param {Corti.Uuid} id - The unique identifier of the interaction. Must be a valid UUID.
      * @param {Corti.TranscriptsCreateRequest} request
