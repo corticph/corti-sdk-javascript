@@ -210,11 +210,7 @@ export class AgentsClient {
      *                     ]
      *                 },
      *                 transition: "complete"
-     *             }],
-     *         labels: {
-     *             "team": "coding",
-     *             "env": "prod"
-     *         }
+     *             }]
      *     })
      */
     public create(
