@@ -191,7 +191,7 @@ describe("cortiClient.agents.create", () => {
                     description: faker.lorem.sentence(),
                     experts: [{ type: "reference", name: faker.string.alphanumeric(10) }],
                 }),
-            ).rejects.toThrow("Status code: 400");
+            ).rejects.toThrow("Status code: 422");
         });
     });
 
