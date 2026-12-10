@@ -30,7 +30,18 @@ describe("AgentsClient", () => {
                     visibility: "private",
                     lifecycle: "persistent",
                     connectors: [
-                        { id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95", type: "registry", name: "pubmed-expert" },
+                        {
+                            id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
+                            type: "registry",
+                            auth: [
+                                {
+                                    type: "oauth2",
+                                    scope: "read:policies",
+                                    tokenUrl: "https://app.corti.ai/oauth/token",
+                                },
+                            ],
+                            name: "pubmed-expert",
+                        },
                     ],
                     labels: { key: "value" },
                     createdAt: "2026-05-19T12:00:00Z",
@@ -66,6 +77,13 @@ describe("AgentsClient", () => {
                         {
                             id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
                             type: "registry",
+                            auth: [
+                                {
+                                    type: "oauth2",
+                                    scope: "read:policies",
+                                    tokenUrl: "https://app.corti.ai/oauth/token",
+                                },
+                            ],
                             name: "pubmed-expert",
                         },
                     ],
@@ -153,29 +171,10 @@ describe("AgentsClient", () => {
             visibility: "private",
             lifecycle: "persistent",
             connectors: [
-                { type: "registry", name: "pubmed-expert" },
-                {
-                    type: "mcp",
-                    name: "policybot",
-                    url: "https://mcp.example.com",
-                    auth: { type: "oauth2", scope: "read:policies", tokenUrl: "https://app.corti.ai/oauth/token" },
-                },
-                {
-                    type: "schema",
-                    name: "submit_code",
-                    description: "Submit the final ICD-10 code for the encounter along with a confidence score.",
-                    schema: {
-                        type: "object",
-                        properties: {
-                            code: { type: "string", description: "The selected ICD-10 code." },
-                            confidence: { type: "number", minimum: 0, maximum: 1 },
-                        },
-                        required: ["code"],
-                    },
-                    transition: "complete",
-                },
+                { type: "agent", registry: { id: "@corti/pubmed-expert" } },
+                { type: "registry", name: "policybot" },
+                { type: "registry", name: "submit_code" },
             ],
-            labels: { team: "coding", env: "prod" },
         };
         const rawResponseBody = {
             id: "agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40",
@@ -189,10 +188,11 @@ describe("AgentsClient", () => {
             connectors: [
                 {
                     id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-                    type: "registry",
+                    type: "agent",
                     enabled: true,
-                    name: "pubmed-expert",
-                    config: { key: "value" },
+                    auth: [{ type: "oauth2", scope: "read:policies", tokenUrl: "https://app.corti.ai/oauth/token" }],
+                    agentId: "agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40",
+                    registry: { id: "@corti/pubmed-expert", version: "1.0.0" },
                 },
             ],
             labels: { team: "coding", env: "prod" },
@@ -219,45 +219,20 @@ describe("AgentsClient", () => {
             lifecycle: "persistent",
             connectors: [
                 {
+                    type: "agent",
+                    registry: {
+                        id: "@corti/pubmed-expert",
+                    },
+                },
+                {
                     type: "registry",
-                    name: "pubmed-expert",
-                },
-                {
-                    type: "mcp",
                     name: "policybot",
-                    url: "https://mcp.example.com",
-                    auth: {
-                        type: "oauth2",
-                        scope: "read:policies",
-                        tokenUrl: "https://app.corti.ai/oauth/token",
-                    },
                 },
                 {
-                    type: "schema",
+                    type: "registry",
                     name: "submit_code",
-                    description: "Submit the final ICD-10 code for the encounter along with a confidence score.",
-                    schema: {
-                        type: "object",
-                        properties: {
-                            code: {
-                                type: "string",
-                                description: "The selected ICD-10 code.",
-                            },
-                            confidence: {
-                                type: "number",
-                                minimum: 0,
-                                maximum: 1,
-                            },
-                        },
-                        required: ["code"],
-                    },
-                    transition: "complete",
                 },
             ],
-            labels: {
-                team: "coding",
-                env: "prod",
-            },
         });
         expect(response).toEqual({
             id: "agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40",
@@ -271,11 +246,19 @@ describe("AgentsClient", () => {
             connectors: [
                 {
                     id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-                    type: "registry",
+                    type: "agent",
                     enabled: true,
-                    name: "pubmed-expert",
-                    config: {
-                        key: "value",
+                    auth: [
+                        {
+                            type: "oauth2",
+                            scope: "read:policies",
+                            tokenUrl: "https://app.corti.ai/oauth/token",
+                        },
+                    ],
+                    agentId: "agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40",
+                    registry: {
+                        id: "@corti/pubmed-expert",
+                        version: "1.0.0",
                     },
                 },
             ],
@@ -463,10 +446,11 @@ describe("AgentsClient", () => {
             connectors: [
                 {
                     id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-                    type: "registry",
+                    type: "agent",
                     enabled: true,
-                    name: "pubmed-expert",
-                    config: { key: "value" },
+                    auth: [{ type: "oauth2", scope: "read:policies", tokenUrl: "https://app.corti.ai/oauth/token" }],
+                    agentId: "agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40",
+                    registry: { id: "@corti/pubmed-expert", version: "1.0.0" },
                 },
             ],
             labels: { team: "coding", env: "prod" },
@@ -496,11 +480,19 @@ describe("AgentsClient", () => {
             connectors: [
                 {
                     id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-                    type: "registry",
+                    type: "agent",
                     enabled: true,
-                    name: "pubmed-expert",
-                    config: {
-                        key: "value",
+                    auth: [
+                        {
+                            type: "oauth2",
+                            scope: "read:policies",
+                            tokenUrl: "https://app.corti.ai/oauth/token",
+                        },
+                    ],
+                    agentId: "agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40",
+                    registry: {
+                        id: "@corti/pubmed-expert",
+                        version: "1.0.0",
                     },
                 },
             ],
@@ -710,7 +702,10 @@ describe("AgentsClient", () => {
             tenantName: "test",
             environment: { base: server.baseUrl, wss: server.baseUrl, login: server.baseUrl, agents: server.baseUrl },
         });
-        const rawRequestBody = { name: "coder-v2", connectors: [{ type: "registry", name: "pubmed-expert" }] };
+        const rawRequestBody = {
+            name: "coder-v2",
+            connectors: [{ type: "agent", registry: { id: "@corti/pubmed-expert" } }],
+        };
         const rawResponseBody = {
             id: "agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40",
             name: "coder",
@@ -723,10 +718,11 @@ describe("AgentsClient", () => {
             connectors: [
                 {
                     id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-                    type: "registry",
+                    type: "agent",
                     enabled: true,
-                    name: "pubmed-expert",
-                    config: { key: "value" },
+                    auth: [{ type: "oauth2", scope: "read:policies", tokenUrl: "https://app.corti.ai/oauth/token" }],
+                    agentId: "agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40",
+                    registry: { id: "@corti/pubmed-expert", version: "1.0.0" },
                 },
             ],
             labels: { team: "coding", env: "prod" },
@@ -748,8 +744,10 @@ describe("AgentsClient", () => {
             name: "coder-v2",
             connectors: [
                 {
-                    type: "registry",
-                    name: "pubmed-expert",
+                    type: "agent",
+                    registry: {
+                        id: "@corti/pubmed-expert",
+                    },
                 },
             ],
         });
@@ -765,11 +763,19 @@ describe("AgentsClient", () => {
             connectors: [
                 {
                     id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-                    type: "registry",
+                    type: "agent",
                     enabled: true,
-                    name: "pubmed-expert",
-                    config: {
-                        key: "value",
+                    auth: [
+                        {
+                            type: "oauth2",
+                            scope: "read:policies",
+                            tokenUrl: "https://app.corti.ai/oauth/token",
+                        },
+                    ],
+                    agentId: "agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40",
+                    registry: {
+                        id: "@corti/pubmed-expert",
+                        version: "1.0.0",
                     },
                 },
             ],

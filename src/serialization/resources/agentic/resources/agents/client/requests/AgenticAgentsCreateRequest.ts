@@ -3,7 +3,6 @@
 import type * as Corti from "../../../../../../../api/index.js";
 import * as core from "../../../../../../../core/index.js";
 import type * as serializers from "../../../../../../index.js";
-import { AgentsLabels } from "../../../../../../types/AgentsLabels.js";
 import { AgentsLifecycle } from "../../../../../../types/AgentsLifecycle.js";
 import { AgentsVisibility } from "../../../../../../types/AgentsVisibility.js";
 import { CommonConnectorCreateRequest } from "../../../../../../types/CommonConnectorCreateRequest.js";
@@ -20,7 +19,6 @@ export const AgenticAgentsCreateRequest: core.serialization.Schema<
     visibility: AgentsVisibility.optional(),
     lifecycle: AgentsLifecycle.optional(),
     connectors: core.serialization.list(CommonConnectorCreateRequest).optional(),
-    labels: AgentsLabels.optional(),
 });
 
 export declare namespace AgenticAgentsCreateRequest {
@@ -33,6 +31,5 @@ export declare namespace AgenticAgentsCreateRequest {
         visibility?: AgentsVisibility.Raw | null;
         lifecycle?: AgentsLifecycle.Raw | null;
         connectors?: CommonConnectorCreateRequest.Raw[] | null;
-        labels?: AgentsLabels.Raw | null;
     }
 }
