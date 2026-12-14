@@ -41,7 +41,9 @@ describe("TranscriptsClient", () => {
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.transcripts.list("f47ac10b-58cc-4372-a567-0e02b2c3d479");
+        const response = await client.transcripts.list("f47ac10b-58cc-4372-a567-0e02b2c3d479", {
+            recordingId: "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+        });
         expect(response).toEqual({
             transcripts: [
                 {
