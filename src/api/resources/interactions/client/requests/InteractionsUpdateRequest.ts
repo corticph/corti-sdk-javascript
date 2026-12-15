@@ -7,7 +7,7 @@ import type * as Corti from "../../../../index.js";
  *     {}
  */
 export interface InteractionsUpdateRequest {
-    /** The unique identifier of the medical professional responsible for this interaction.  If nulled, automatically set to a uuid. */
+    /** The unique identifier of the medical professional responsible for this interaction. */
     assignedUserId?: Corti.Uuid;
     /** Details of the encounter being updated. */
     encounter?: Corti.InteractionsEncounterUpdateRequest;
