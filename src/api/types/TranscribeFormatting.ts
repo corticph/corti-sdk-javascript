@@ -15,4 +15,6 @@ export interface TranscribeFormatting {
     numericRanges?: Corti.TranscribeFormattingNumericRanges;
     /** Formatting for ordinals. */
     ordinals?: Corti.TranscribeFormattingOrdinals;
+    /** Formatting for roman numerals. */
+    romanNumerals?: Corti.TranscribeFormattingRomanNumerals;
 }
