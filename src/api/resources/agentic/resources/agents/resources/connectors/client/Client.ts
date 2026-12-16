@@ -120,8 +120,11 @@ export class ConnectorsClient {
      *
      * @example
      *     await client.agentic.agents.connectors.create("agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40", {
-     *         type: "registry",
-     *         name: "pubmed-expert"
+     *         "type": "agent",
+     *         "registry": {
+     *             "id": "@corti/pubmed-expert",
+     *             "version": "1.0.0"
+     *         }
      *     })
      */
     public create(
@@ -368,8 +371,20 @@ export class ConnectorsClient {
      * @beta This endpoint is in pre-release and may change.
      *
      * Partially updates an agent-scoped connector using JSON Merge Patch
-     * (RFC 7386). `type` is immutable.
-     * **Future scope**:  not yet implemented; the server returns `501`.
+     * (RFC 7386). `type` is immutable. The update is applied in place: the connector id is stable and the change takes effect on the next run.
+     * Each connector type accepts a different subset of the request fields; providing a field the type does not accept returns `400` `CONNECTOR_FIELD_NOT_PATCHABLE` with `field` and `type` details:
+     * | Field | mcp | a2a | schema | agent | registry (agent) |
+     * | -- | -- | -- | -- | -- | -- |
+     * | `enabled` | yes | yes | yes | yes | yes |
+     * | `name` | yes | yes | yes (re-validated) | no | no |
+     * | `url` | yes | yes | no | no | no |
+     * | `auth` | yes | no | no | no | no |
+     * | `config` | no | no | no | no | yes (resolved against the referenced
+     * version's `configSchema`) |
+     * Null semantics per field: `enabled: null` resets to the default
+     * `true`; `auth: null` (mcp) resets auth to `none`; `config: null`
+     * (registry agent) clears the resolved config; `name: null` and
+     * `url: null` return `400` `CONNECTOR_FIELD_NOT_CLEARABLE`.
      *
      * @param {Corti.CommonAgentIdValue} agentId - Agent identifier (prefixed UUIDv7).
      * @param {Corti.CommonConnectorIdValue} agentConnectorId - Agent-scoped connector identifier (prefixed UUIDv7).
@@ -379,7 +394,6 @@ export class ConnectorsClient {
      * @throws {@link Corti.BadRequestError}
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
-     * @throws {@link Corti.NotImplementedError}
      *
      * @example
      *     await client.agentic.agents.connectors.update("agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40", "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95", {
@@ -450,17 +464,6 @@ export class ConnectorsClient {
                     throw new Corti.UnauthorizedError(_response.error.body, _response.rawResponse);
                 case 404:
                     throw new Corti.NotFoundError(_response.error.body, _response.rawResponse);
-                case 501:
-                    throw new Corti.NotImplementedError(
-                        serializers.CommonErrorResponse.parseOrThrow(_response.error.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        _response.rawResponse,
-                    );
                 default:
                     throw new errors.CortiError({
                         statusCode: _response.error.statusCode,

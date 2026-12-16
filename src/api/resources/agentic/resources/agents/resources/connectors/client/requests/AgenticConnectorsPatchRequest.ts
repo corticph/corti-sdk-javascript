@@ -9,13 +9,14 @@ import type * as Corti from "../../../../../../../../index.js";
  *     }
  */
 export interface AgenticConnectorsPatchRequest {
-    /** Whether the connector is active. */
-    enabled?: boolean;
-    /** New connector name. */
-    name?: string;
-    /** New connector URL; `null` clears it. */
+    /** Whether the connector is active. `null` resets to the default `true`. */
+    enabled?: boolean | null;
+    /** New connector name. `null` is rejected with `400` `CONNECTOR_FIELD_NOT_CLEARABLE`. */
+    name?: string | null;
+    /** New connector URL; `null` is rejected with `400` `CONNECTOR_FIELD_NOT_CLEARABLE`. */
     url?: string | null;
-    /** New connector config; `null` clears it. */
+    /** New connector config for registry agent connectors, resolved against the referenced version's `configSchema`; `null` clears the resolved config. Other types return `400` `CONNECTOR_FIELD_NOT_PATCHABLE`. */
     config?: Record<string, unknown> | null;
+    /** Replacement auth for `mcp` connectors; `null` resets auth to `none`. */
     auth?: Corti.CommonConnectorAuth | null;
 }
