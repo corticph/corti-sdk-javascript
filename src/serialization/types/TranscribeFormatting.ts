@@ -8,6 +8,7 @@ import { TranscribeFormattingMeasurements } from "./TranscribeFormattingMeasurem
 import { TranscribeFormattingNumbers } from "./TranscribeFormattingNumbers.js";
 import { TranscribeFormattingNumericRanges } from "./TranscribeFormattingNumericRanges.js";
 import { TranscribeFormattingOrdinals } from "./TranscribeFormattingOrdinals.js";
+import { TranscribeFormattingRomanNumerals } from "./TranscribeFormattingRomanNumerals.js";
 import { TranscribeFormattingTimes } from "./TranscribeFormattingTimes.js";
 
 export const TranscribeFormatting: core.serialization.ObjectSchema<
@@ -20,6 +21,7 @@ export const TranscribeFormatting: core.serialization.ObjectSchema<
     measurements: TranscribeFormattingMeasurements.optional(),
     numericRanges: TranscribeFormattingNumericRanges.optional(),
     ordinals: TranscribeFormattingOrdinals.optional(),
+    romanNumerals: TranscribeFormattingRomanNumerals.optional(),
 });
 
 export declare namespace TranscribeFormatting {
@@ -30,5 +32,6 @@ export declare namespace TranscribeFormatting {
         measurements?: TranscribeFormattingMeasurements.Raw | null;
         numericRanges?: TranscribeFormattingNumericRanges.Raw | null;
         ordinals?: TranscribeFormattingOrdinals.Raw | null;
+        romanNumerals?: TranscribeFormattingRomanNumerals.Raw | null;
     }
 }

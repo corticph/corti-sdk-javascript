@@ -6,14 +6,13 @@ import type * as Corti from "../../../../index.js";
  * @example
  *     {
  *         encounter: {
- *             identifier: "identifier",
  *             status: "planned",
  *             type: "first_consultation"
  *         }
  *     }
  */
 export interface InteractionsCreateRequest {
-    /** A unique identifier for the medical professional responsible for this interaction. If nulled, automatically set to a uuid. */
+    /** A unique identifier for the medical professional responsible for this interaction. If empty, automatically set to a uuid. */
     assignedUserId?: Corti.Uuid;
     /** Details about the encounter. */
     encounter: Corti.InteractionsEncounterCreateRequest;
