@@ -9,7 +9,6 @@ export const AgenticConnectorsPatchRequest: core.serialization.Schema<
     serializers.agentic.agents.AgenticConnectorsPatchRequest.Raw,
     Corti.agentic.agents.AgenticConnectorsPatchRequest
 > = core.serialization.object({
-    enabled: core.serialization.boolean().optionalNullable(),
     name: core.serialization.string().optionalNullable(),
     url: core.serialization.string().optionalNullable(),
     config: core.serialization.record(core.serialization.string(), core.serialization.unknown()).optionalNullable(),
@@ -18,7 +17,6 @@ export const AgenticConnectorsPatchRequest: core.serialization.Schema<
 
 export declare namespace AgenticConnectorsPatchRequest {
     export interface Raw {
-        enabled?: (boolean | null | undefined) | null;
         name?: (string | null | undefined) | null;
         url?: (string | null | undefined) | null;
         config?: (Record<string, unknown> | null | undefined) | null;

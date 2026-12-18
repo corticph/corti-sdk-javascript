@@ -5,12 +5,10 @@ import type * as Corti from "../../../../../../../../index.js";
 /**
  * @example
  *     {
- *         enabled: false
+ *         name: "textgen-v2"
  *     }
  */
 export interface AgenticConnectorsPatchRequest {
-    /** Whether the connector is active. `null` resets to the default `true`. */
-    enabled?: boolean | null;
     /** New connector name. `null` is rejected with `400` `CONNECTOR_FIELD_NOT_CLEARABLE`. */
     name?: string | null;
     /** New connector URL; `null` is rejected with `400` `CONNECTOR_FIELD_NOT_CLEARABLE`. */
