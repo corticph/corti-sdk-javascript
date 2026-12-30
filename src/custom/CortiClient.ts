@@ -206,53 +206,21 @@ export class CortiClient extends BaseCortiClient {
         init?: RequestInit,
         requestOptions?: core.PassthroughRequest.RequestOptions,
     ): Promise<Response> {
-        // The generated passthrough reads only the URL of a Request when `init` is given, so merge
-        // them here the way native `fetch(request, init)` does and pass a plain URL + init on.
-        let url: string | URL;
-        let requestInit: RequestInit | undefined;
-        let requestCredentials: RequestCredentials | undefined;
-        if (input instanceof Request) {
-            const merged = init != null ? new Request(input, init) : input;
-            url = merged.url;
-            requestInit = {
-                method: merged.method,
-                headers: merged.headers,
-                // Buffered: a stream body would need `duplex: "half"`, which the generated request never sets
-                body: merged.body != null ? await merged.arrayBuffer() : undefined,
-                signal: merged.signal,
-                cache: merged.cache,
-                redirect: merged.redirect,
-                referrer: merged.referrer,
-                integrity: merged.integrity,
-                mode: merged.mode,
-            };
-            // A Request always reports credentials; "same-origin" is its default, so treat it as unset
-            requestCredentials =
-                init?.credentials ?? (merged.credentials !== "same-origin" ? merged.credentials : undefined);
-        } else {
-            url = input;
-            requestInit = init;
-            requestCredentials = init?.credentials;
-        }
-
-        // The generated request can only express "include" or nothing, so the resolved value is applied
-        // at the transport. Callers' explicit values win over the global withCredentials default.
-        const credentials = requestCredentials ?? (getDefaultWithCredentials() === true ? "include" : undefined);
-        const configuredFetch = this._options.fetch;
-        const transport: typeof fetch = (target, transportInit) => {
-            const fetchFn = configuredFetch ?? globalThis.fetch;
-            return fetchFn(target, credentials != null ? { ...transportInit, credentials } : transportInit);
-        };
+        // Apply the global withCredentials default, like the patched fetcher does for generated endpoints
+        const effectiveInit =
+            getDefaultWithCredentials() === true && !(input instanceof Request) && init?.credentials == null
+                ? { ...init, credentials: "include" as const }
+                : init;
 
         return core.makePassthroughRequest(
-            url,
-            requestInit,
+            input,
+            effectiveInit,
             {
                 baseUrl: async () => (await this.getEnvironmentUrls()).base,
                 headers: this._options.headers,
                 timeoutInSeconds: this._options.timeoutInSeconds,
                 maxRetries: this._options.maxRetries,
-                fetch: transport,
+                fetch: this._options.fetch,
                 logging: this._options.logging,
                 getAuthHeaders: async () => (await this._options.authProvider.getAuthRequest()).headers,
             },
