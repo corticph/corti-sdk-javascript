@@ -177,44 +177,17 @@ export class AgentsClient {
      *         visibility: "private",
      *         lifecycle: "persistent",
      *         connectors: [{
-     *                 type: "registry",
-     *                 name: "pubmed-expert"
-     *             }, {
-     *                 type: "mcp",
-     *                 name: "policybot",
-     *                 url: "https://mcp.example.com",
-     *                 auth: {
-     *                     type: "oauth2",
-     *                     scope: "read:policies",
-     *                     tokenUrl: "https://app.corti.ai/oauth/token"
+     *                 "type": "agent",
+     *                 "registry": {
+     *                     "id": "@corti/pubmed-expert"
      *                 }
      *             }, {
-     *                 type: "schema",
-     *                 name: "submit_code",
-     *                 description: "Submit the final ICD-10 code for the encounter along with a confidence score.",
-     *                 schema: {
-     *                     "type": "object",
-     *                     "properties": {
-     *                         "code": {
-     *                             "type": "string",
-     *                             "description": "The selected ICD-10 code."
-     *                         },
-     *                         "confidence": {
-     *                             "type": "number",
-     *                             "minimum": 0,
-     *                             "maximum": 1
-     *                         }
-     *                     },
-     *                     "required": [
-     *                         "code"
-     *                     ]
-     *                 },
-     *                 transition: "complete"
-     *             }],
-     *         labels: {
-     *             "team": "coding",
-     *             "env": "prod"
-     *         }
+     *                 type: "registry",
+     *                 name: "policybot"
+     *             }, {
+     *                 type: "registry",
+     *                 name: "submit_code"
+     *             }]
      *     })
      */
     public create(
@@ -465,8 +438,10 @@ export class AgentsClient {
      *     await client.agentic.agents.update("agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40", {
      *         name: "coder-v2",
      *         connectors: [{
-     *                 type: "registry",
-     *                 name: "pubmed-expert"
+     *                 "type": "agent",
+     *                 "registry": {
+     *                     "id": "@corti/pubmed-expert"
+     *                 }
      *             }]
      *     })
      */

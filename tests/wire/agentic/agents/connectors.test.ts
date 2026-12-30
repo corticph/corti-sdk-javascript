@@ -22,10 +22,15 @@ describe("ConnectorsClient", () => {
             connectors: [
                 {
                     id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-                    type: "registry",
+                    type: "mcp",
                     enabled: true,
-                    name: "pubmed-expert",
-                    config: { key: "value" },
+                    auth: [
+                        { type: "none", name: "medical-literature" },
+                        { type: "bearer", requiredHeaders: ["X-Api-Key"], name: "drug-reference" },
+                    ],
+                    name: "name",
+                    url: "url",
+                    registry: { id: "@corti/pubmed-expert", version: "1.0.0" },
                 },
             ],
         };
@@ -43,11 +48,24 @@ describe("ConnectorsClient", () => {
             connectors: [
                 {
                     id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-                    type: "registry",
+                    type: "mcp",
                     enabled: true,
-                    name: "pubmed-expert",
-                    config: {
-                        key: "value",
+                    auth: [
+                        {
+                            type: "none",
+                            name: "medical-literature",
+                        },
+                        {
+                            type: "bearer",
+                            requiredHeaders: ["X-Api-Key"],
+                            name: "drug-reference",
+                        },
+                    ],
+                    name: "name",
+                    url: "url",
+                    registry: {
+                        id: "@corti/pubmed-expert",
+                        version: "1.0.0",
                     },
                 },
             ],
@@ -119,13 +137,34 @@ describe("ConnectorsClient", () => {
             tenantName: "test",
             environment: { base: server.baseUrl, wss: server.baseUrl, login: server.baseUrl, agents: server.baseUrl },
         });
-        const rawRequestBody = { type: "registry", name: "pubmed-expert" };
+        const rawRequestBody = { type: "agent", registry: { id: "@corti/pubmed-expert", version: "1.0.0" } };
         const rawResponseBody = {
             id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-            type: "registry",
+            type: "mcp",
             enabled: true,
-            name: "pubmed-expert",
-            config: { key: "value" },
+            auth: [
+                {
+                    type: "none",
+                    scope: "scope",
+                    tokenUrl: "tokenUrl",
+                    ref: "ref",
+                    requiredHeaders: ["requiredHeaders"],
+                    optionalHeaders: ["optionalHeaders"],
+                    name: "medical-literature",
+                },
+                {
+                    type: "bearer",
+                    scope: "scope",
+                    tokenUrl: "tokenUrl",
+                    ref: "ref",
+                    requiredHeaders: ["X-Api-Key"],
+                    optionalHeaders: ["optionalHeaders"],
+                    name: "drug-reference",
+                },
+            ],
+            name: "name",
+            url: "url",
+            registry: { id: "@corti/pubmed-expert", version: "1.0.0" },
         };
 
         server
@@ -138,16 +177,41 @@ describe("ConnectorsClient", () => {
             .build();
 
         const response = await client.agentic.agents.connectors.create("agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40", {
-            type: "registry",
-            name: "pubmed-expert",
+            type: "agent",
+            registry: {
+                id: "@corti/pubmed-expert",
+                version: "1.0.0",
+            },
         });
         expect(response).toEqual({
             id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-            type: "registry",
+            type: "mcp",
             enabled: true,
-            name: "pubmed-expert",
-            config: {
-                key: "value",
+            auth: [
+                {
+                    type: "none",
+                    scope: "scope",
+                    tokenUrl: "tokenUrl",
+                    ref: "ref",
+                    requiredHeaders: ["requiredHeaders"],
+                    optionalHeaders: ["optionalHeaders"],
+                    name: "medical-literature",
+                },
+                {
+                    type: "bearer",
+                    scope: "scope",
+                    tokenUrl: "tokenUrl",
+                    ref: "ref",
+                    requiredHeaders: ["X-Api-Key"],
+                    optionalHeaders: ["optionalHeaders"],
+                    name: "drug-reference",
+                },
+            ],
+            name: "name",
+            url: "url",
+            registry: {
+                id: "@corti/pubmed-expert",
+                version: "1.0.0",
             },
         });
     });
@@ -290,10 +354,31 @@ describe("ConnectorsClient", () => {
 
         const rawResponseBody = {
             id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-            type: "registry",
+            type: "mcp",
             enabled: true,
-            name: "pubmed-expert",
-            config: { key: "value" },
+            auth: [
+                {
+                    type: "none",
+                    scope: "scope",
+                    tokenUrl: "tokenUrl",
+                    ref: "ref",
+                    requiredHeaders: ["requiredHeaders"],
+                    optionalHeaders: ["optionalHeaders"],
+                    name: "medical-literature",
+                },
+                {
+                    type: "bearer",
+                    scope: "scope",
+                    tokenUrl: "tokenUrl",
+                    ref: "ref",
+                    requiredHeaders: ["X-Api-Key"],
+                    optionalHeaders: ["optionalHeaders"],
+                    name: "drug-reference",
+                },
+            ],
+            name: "name",
+            url: "url",
+            registry: { id: "@corti/pubmed-expert", version: "1.0.0" },
         };
 
         server
@@ -312,11 +397,33 @@ describe("ConnectorsClient", () => {
         );
         expect(response).toEqual({
             id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-            type: "registry",
+            type: "mcp",
             enabled: true,
-            name: "pubmed-expert",
-            config: {
-                key: "value",
+            auth: [
+                {
+                    type: "none",
+                    scope: "scope",
+                    tokenUrl: "tokenUrl",
+                    ref: "ref",
+                    requiredHeaders: ["requiredHeaders"],
+                    optionalHeaders: ["optionalHeaders"],
+                    name: "medical-literature",
+                },
+                {
+                    type: "bearer",
+                    scope: "scope",
+                    tokenUrl: "tokenUrl",
+                    ref: "ref",
+                    requiredHeaders: ["X-Api-Key"],
+                    optionalHeaders: ["optionalHeaders"],
+                    name: "drug-reference",
+                },
+            ],
+            name: "name",
+            url: "url",
+            registry: {
+                id: "@corti/pubmed-expert",
+                version: "1.0.0",
             },
         });
     });
@@ -455,166 +562,5 @@ describe("ConnectorsClient", () => {
         await expect(async () => {
             return await client.agentic.agents.connectors.delete("agentId", "agentConnectorId");
         }).rejects.toThrow(Corti.NotFoundError);
-    });
-
-    test("update (1)", async () => {
-        const server = mockServerPool.createServer();
-        mockOAuth(server);
-
-        const client = new CortiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            tenantName: "test",
-            environment: { base: server.baseUrl, wss: server.baseUrl, login: server.baseUrl, agents: server.baseUrl },
-        });
-        const rawRequestBody = { enabled: false };
-        const rawResponseBody = {
-            id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-            type: "registry",
-            enabled: true,
-            name: "pubmed-expert",
-            config: { key: "value" },
-        };
-
-        server
-            .mockEndpoint()
-            .patch(
-                "/agentic/agents/agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40/connectors/con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-            )
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(200)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        const response = await client.agentic.agents.connectors.update(
-            "agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40",
-            "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-            {
-                enabled: false,
-            },
-        );
-        expect(response).toEqual({
-            id: "con.0192f4c8-7baf-7083-a46f-81d2bd70cf95",
-            type: "registry",
-            enabled: true,
-            name: "pubmed-expert",
-            config: {
-                key: "value",
-            },
-        });
-    });
-
-    test("update (2)", async () => {
-        const server = mockServerPool.createServer();
-        mockOAuth(server);
-
-        const client = new CortiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            tenantName: "test",
-            environment: { base: server.baseUrl, wss: server.baseUrl, login: server.baseUrl, agents: server.baseUrl },
-        });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-
-        server
-            .mockEndpoint()
-            .patch("/agentic/agents/agentId/connectors/agentConnectorId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(400)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.agentic.agents.connectors.update("agentId", "agentConnectorId");
-        }).rejects.toThrow(Corti.BadRequestError);
-    });
-
-    test("update (3)", async () => {
-        const server = mockServerPool.createServer();
-        mockOAuth(server);
-
-        const client = new CortiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            tenantName: "test",
-            environment: { base: server.baseUrl, wss: server.baseUrl, login: server.baseUrl, agents: server.baseUrl },
-        });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-
-        server
-            .mockEndpoint()
-            .patch("/agentic/agents/agentId/connectors/agentConnectorId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(401)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.agentic.agents.connectors.update("agentId", "agentConnectorId");
-        }).rejects.toThrow(Corti.UnauthorizedError);
-    });
-
-    test("update (4)", async () => {
-        const server = mockServerPool.createServer();
-        mockOAuth(server);
-
-        const client = new CortiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            tenantName: "test",
-            environment: { base: server.baseUrl, wss: server.baseUrl, login: server.baseUrl, agents: server.baseUrl },
-        });
-        const rawRequestBody = {};
-        const rawResponseBody = { key: "value" };
-
-        server
-            .mockEndpoint()
-            .patch("/agentic/agents/agentId/connectors/agentConnectorId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(404)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.agentic.agents.connectors.update("agentId", "agentConnectorId");
-        }).rejects.toThrow(Corti.NotFoundError);
-    });
-
-    test("update (5)", async () => {
-        const server = mockServerPool.createServer();
-        mockOAuth(server);
-
-        const client = new CortiClient({
-            maxRetries: 0,
-            clientId: "client_id",
-            clientSecret: "client_secret",
-            tenantName: "test",
-            environment: { base: server.baseUrl, wss: server.baseUrl, login: server.baseUrl, agents: server.baseUrl },
-        });
-        const rawRequestBody = {};
-        const rawResponseBody = { error: { code: "code", message: "message" } };
-
-        server
-            .mockEndpoint()
-            .patch("/agentic/agents/agentId/connectors/agentConnectorId")
-            .jsonBody(rawRequestBody)
-            .respondWith()
-            .statusCode(501)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.agentic.agents.connectors.update("agentId", "agentConnectorId");
-        }).rejects.toThrow(Corti.NotImplementedError);
     });
 });

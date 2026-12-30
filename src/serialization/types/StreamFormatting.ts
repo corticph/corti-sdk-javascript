@@ -8,6 +8,7 @@ import { StreamFormattingMeasurements } from "./StreamFormattingMeasurements.js"
 import { StreamFormattingNumbers } from "./StreamFormattingNumbers.js";
 import { StreamFormattingNumericRanges } from "./StreamFormattingNumericRanges.js";
 import { StreamFormattingOrdinals } from "./StreamFormattingOrdinals.js";
+import { StreamFormattingRomanNumerals } from "./StreamFormattingRomanNumerals.js";
 import { StreamFormattingTimes } from "./StreamFormattingTimes.js";
 
 export const StreamFormatting: core.serialization.ObjectSchema<
@@ -20,6 +21,7 @@ export const StreamFormatting: core.serialization.ObjectSchema<
     measurements: StreamFormattingMeasurements.optional(),
     numericRanges: StreamFormattingNumericRanges.optional(),
     ordinals: StreamFormattingOrdinals.optional(),
+    romanNumerals: StreamFormattingRomanNumerals.optional(),
 });
 
 export declare namespace StreamFormatting {
@@ -30,5 +32,6 @@ export declare namespace StreamFormatting {
         measurements?: StreamFormattingMeasurements.Raw | null;
         numericRanges?: StreamFormattingNumericRanges.Raw | null;
         ordinals?: StreamFormattingOrdinals.Raw | null;
+        romanNumerals?: StreamFormattingRomanNumerals.Raw | null;
     }
 }

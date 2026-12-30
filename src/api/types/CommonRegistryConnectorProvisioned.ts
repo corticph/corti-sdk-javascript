@@ -3,7 +3,7 @@
 import type * as Corti from "../index.js";
 
 /**
- * A connector provisioned from a registry entry.
+ * Deprecated: a connector provisioned from a registry entry, kept for backward compatibility with existing v2 clients and already-attached connectors. Internally the server replaces `type: registry` with the connector's actual type (`agent` for registry experts); new integrations should use the per-type `registry` reference.
  */
 export interface CommonRegistryConnectorProvisioned {
     type: "registry";
@@ -19,4 +19,6 @@ export interface CommonRegistryConnectorProvisioned {
     id?: Corti.CommonConnectorIdValue;
     /** Whether the connector is active for invocations. Only `schema` connectors return this field today; `mcp`, `registry`, `agent`, and `a2a` connectors omit it (treat as enabled). */
     enabled?: boolean;
+    /** Authentication configuration */
+    auth?: Corti.CommonConnectorAuthEntry[];
 }
