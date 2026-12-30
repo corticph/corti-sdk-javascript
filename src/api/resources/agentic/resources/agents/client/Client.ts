@@ -4,6 +4,7 @@ import type { BaseClientOptions, BaseRequestOptions } from "../../../../../../Ba
 import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } from "../../../../../../BaseClient.js";
 import { mergeHeaders, mergeOnlyDefinedHeaders } from "../../../../../../core/headers.js";
 import * as core from "../../../../../../core/index.js";
+import { mergeAdditionalBodyParameters } from "../../../../../../core/requestBody.js";
 import { handleNonStatusCodeError } from "../../../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../../../errors/index.js";
 import * as serializers from "../../../../../../serialization/index.js";
@@ -35,8 +36,6 @@ export class AgentsClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * Lists agents visible to the caller. `private` agents are visible only to
      * their creator/service principal; `unlisted` agents are omitted (fetch by
      * ID instead); `public` agents are listed tenant-wide.
@@ -47,6 +46,8 @@ export class AgentsClient {
      *
      * @throws {@link Corti.BadRequestError}
      * @throws {@link Corti.UnauthorizedError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.agents.list({
@@ -104,7 +105,11 @@ export class AgentsClient {
                     ),
                     method: "GET",
                     headers: _headers,
-                    queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+                    queryString: core.url
+                        .queryBuilder()
+                        .addMany(_queryParams)
+                        .mergeAdditional(requestOptions?.queryParams)
+                        .build(),
                     timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
                     maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
                     abortSignal: requestOptions?.abortSignal,
@@ -155,8 +160,6 @@ export class AgentsClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * Creates a new agent. The server assigns the UUIDv7 `id`.
      *
      * @param {Corti.agentic.AgenticAgentsCreateRequest} request
@@ -167,6 +170,8 @@ export class AgentsClient {
      * @throws {@link Corti.ForbiddenError}
      * @throws {@link Corti.ConflictError}
      * @throws {@link Corti.UnprocessableEntityError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.agents.create({
@@ -177,44 +182,17 @@ export class AgentsClient {
      *         visibility: "private",
      *         lifecycle: "persistent",
      *         connectors: [{
-     *                 type: "registry",
-     *                 name: "pubmed-expert"
-     *             }, {
-     *                 type: "mcp",
-     *                 name: "policybot",
-     *                 url: "https://mcp.example.com",
-     *                 auth: {
-     *                     type: "oauth2",
-     *                     scope: "read:policies",
-     *                     tokenUrl: "https://app.corti.ai/oauth/token"
+     *                 "type": "agent",
+     *                 "registry": {
+     *                     "id": "@corti/pubmed-expert"
      *                 }
      *             }, {
-     *                 type: "schema",
-     *                 name: "submit_code",
-     *                 description: "Submit the final ICD-10 code for the encounter along with a confidence score.",
-     *                 schema: {
-     *                     "type": "object",
-     *                     "properties": {
-     *                         "code": {
-     *                             "type": "string",
-     *                             "description": "The selected ICD-10 code."
-     *                         },
-     *                         "confidence": {
-     *                             "type": "number",
-     *                             "minimum": 0,
-     *                             "maximum": 1
-     *                         }
-     *                     },
-     *                     "required": [
-     *                         "code"
-     *                     ]
-     *                 },
-     *                 transition: "complete"
-     *             }],
-     *         labels: {
-     *             "team": "coding",
-     *             "env": "prod"
-     *         }
+     *                 type: "registry",
+     *                 name: "policybot"
+     *             }, {
+     *                 type: "registry",
+     *                 name: "submit_code"
+     *             }]
      *     })
      */
     public create(
@@ -244,12 +222,15 @@ export class AgentsClient {
             method: "POST",
             headers: _headers,
             contentType: "application/json",
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
-            body: serializers.agentic.AgenticAgentsCreateRequest.jsonOrThrow(request, {
-                unrecognizedObjectKeys: "strip",
-                omitUndefined: true,
-            }),
+            body: mergeAdditionalBodyParameters(
+                serializers.agentic.AgenticAgentsCreateRequest.jsonOrThrow(request, {
+                    unrecognizedObjectKeys: "strip",
+                    omitUndefined: true,
+                }),
+                requestOptions?.additionalBodyParameters,
+            ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -294,14 +275,14 @@ export class AgentsClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * @param {Corti.CommonAgentIdValue} agentId - Agent identifier (prefixed UUIDv7).
      * @param {AgentsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.ForbiddenError}
      * @throws {@link Corti.NotFoundError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.agents.get("agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40")
@@ -328,11 +309,11 @@ export class AgentsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }))}`,
+                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }), errors.CortiError)}`,
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -373,8 +354,6 @@ export class AgentsClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * Deletes a `persistent` agent. `ephemeral` agents are expired in place.
      * Idempotent: deleting an already-deleted agent returns `204`.
      *
@@ -384,6 +363,8 @@ export class AgentsClient {
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.ForbiddenError}
      * @throws {@link Corti.NotFoundError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.agents.delete("agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40")
@@ -410,11 +391,11 @@ export class AgentsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }))}`,
+                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }), errors.CortiError)}`,
             ),
             method: "DELETE",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -446,8 +427,6 @@ export class AgentsClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * Partially updates an agent using JSON Merge Patch (RFC 7386).
      * Omitted fields are unchanged; `null` clears a field; arrays replace.
      *
@@ -460,13 +439,17 @@ export class AgentsClient {
      * @throws {@link Corti.ForbiddenError}
      * @throws {@link Corti.NotFoundError}
      * @throws {@link Corti.UnprocessableEntityError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.agents.update("agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40", {
      *         name: "coder-v2",
      *         connectors: [{
-     *                 type: "registry",
-     *                 name: "pubmed-expert"
+     *                 "type": "agent",
+     *                 "registry": {
+     *                     "id": "@corti/pubmed-expert"
+     *                 }
      *             }]
      *     })
      */
@@ -494,17 +477,20 @@ export class AgentsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }))}`,
+                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }), errors.CortiError)}`,
             ),
             method: "PATCH",
             headers: _headers,
             contentType: "application/merge-patch+json",
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
-            body: serializers.agentic.AgenticAgentsPatchRequest.jsonOrThrow(request, {
-                unrecognizedObjectKeys: "strip",
-                omitUndefined: true,
-            }),
+            body: mergeAdditionalBodyParameters(
+                serializers.agentic.AgenticAgentsPatchRequest.jsonOrThrow(request, {
+                    unrecognizedObjectKeys: "strip",
+                    omitUndefined: true,
+                }),
+                requestOptions?.additionalBodyParameters,
+            ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -549,8 +535,6 @@ export class AgentsClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * Returns the A2A v1.0 agent card describing the agent's capabilities,
      * skills, and supported protocol interfaces. Served at the standard
      * `.well-known` location for agent discovery.
@@ -560,6 +544,8 @@ export class AgentsClient {
      *
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.agents.card("agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40")
@@ -586,11 +572,11 @@ export class AgentsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }))}/.well-known/agent-card.json`,
+                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }), errors.CortiError)}/.well-known/agent-card.json`,
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -634,8 +620,6 @@ export class AgentsClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * The `JSONRPC` protocol binding for A2A v1.0. Accepts a single JSON-RPC 2.0
      * request whose `method` is one of `SendMessage`, `SendStreamingMessage`,
      * `GetTask`, `ListTasks`, `CancelTask`, or `SubscribeToTask`.
@@ -649,6 +633,8 @@ export class AgentsClient {
      *
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.agents.jsonRpc("agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40", {
@@ -694,20 +680,23 @@ export class AgentsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }))}/a2a`,
+                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }), errors.CortiError)}/a2a`,
             ),
             method: "POST",
             headers: _headers,
             contentType: "application/json",
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
-            body: {
-                ...serializers.agentic.AgenticAgentsJsonRpcRequest.jsonOrThrow(request, {
-                    unrecognizedObjectKeys: "strip",
-                    omitUndefined: true,
-                }),
-                jsonrpc: "2.0",
-            },
+            body: mergeAdditionalBodyParameters(
+                {
+                    ...serializers.agentic.AgenticAgentsJsonRpcRequest.jsonOrThrow(request, {
+                        unrecognizedObjectKeys: "strip",
+                        omitUndefined: true,
+                    }),
+                    jsonrpc: "2.0",
+                },
+                requestOptions?.additionalBodyParameters,
+            ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -751,8 +740,6 @@ export class AgentsClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * The `HTTP+JSON` binding of A2A `SendMessage`.
      *
      * @param {Corti.CommonAgentIdValue} agentId - Agent identifier (prefixed UUIDv7).
@@ -762,6 +749,8 @@ export class AgentsClient {
      * @throws {@link Corti.BadRequestError}
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.agents.sendMessage("agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40", {
@@ -801,17 +790,20 @@ export class AgentsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }))}/a2a/message:send`,
+                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }), errors.CortiError)}/a2a/message:send`,
             ),
             method: "POST",
             headers: _headers,
             contentType: "application/json",
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
-            body: serializers.AgenticAgentsSendMessageRequest.jsonOrThrow(request, {
-                unrecognizedObjectKeys: "strip",
-                omitUndefined: true,
-            }),
+            body: mergeAdditionalBodyParameters(
+                serializers.AgenticAgentsSendMessageRequest.jsonOrThrow(request, {
+                    unrecognizedObjectKeys: "strip",
+                    omitUndefined: true,
+                }),
+                requestOptions?.additionalBodyParameters,
+            ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -857,8 +849,6 @@ export class AgentsClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * The `HTTP+JSON` binding of A2A `SendStreamingMessage`. Responds with a
      * `text/event-stream` of `Task`, `statusUpdate`, and `artifactUpdate` events.
      */
@@ -889,17 +879,20 @@ export class AgentsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }))}/a2a/message:stream`,
+                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }), errors.CortiError)}/a2a/message:stream`,
             ),
             method: "POST",
             headers: _headers,
             contentType: "application/json",
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
-            body: serializers.AgenticAgentsSendMessageRequest.jsonOrThrow(request, {
-                unrecognizedObjectKeys: "strip",
-                omitUndefined: true,
-            }),
+            body: mergeAdditionalBodyParameters(
+                serializers.AgenticAgentsSendMessageRequest.jsonOrThrow(request, {
+                    unrecognizedObjectKeys: "strip",
+                    omitUndefined: true,
+                }),
+                requestOptions?.additionalBodyParameters,
+            ),
             responseType: "sse",
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
@@ -955,8 +948,6 @@ export class AgentsClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * Returns invocation metrics for the agent over the half-open `[from, to)`
      * time range (UTC), bucketed at the requested `granularity`. The response
      * echoes the resolved range and granularity, a `totals` summary across the
@@ -971,6 +962,8 @@ export class AgentsClient {
      * @throws {@link Corti.BadRequestError}
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.agents.usage("agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40", {
@@ -1014,11 +1007,15 @@ export class AgentsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }))}/usage`,
+                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }), errors.CortiError)}/usage`,
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,

@@ -26,13 +26,13 @@ export class TasksClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * @param {Corti.CommonAgentIdValue} agentId - Agent identifier (prefixed UUIDv7).
      * @param {Corti.agentic.agents.AgenticAgentsTasksListRequest} request
      * @param {TasksClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Corti.UnauthorizedError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.agents.tasks.list("agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40")
@@ -66,11 +66,15 @@ export class TasksClient {
                     url: core.url.join(
                         (await core.Supplier.get(this._options.baseUrl)) ??
                             (await core.Supplier.get(this._options.environment)).base,
-                        `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }))}/a2a/tasks`,
+                        `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }), errors.CortiError)}/a2a/tasks`,
                     ),
                     method: "GET",
                     headers: _headers,
-                    queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+                    queryString: core.url
+                        .queryBuilder()
+                        .addMany(_queryParams)
+                        .mergeAdditional(requestOptions?.queryParams)
+                        .build(),
                     timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
                     maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
                     abortSignal: requestOptions?.abortSignal,
@@ -124,8 +128,6 @@ export class TasksClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * @param {Corti.CommonAgentIdValue} agentId - Agent identifier (prefixed UUIDv7).
      * @param {Corti.CommonTaskIdValue} taskId - Task identifier (prefixed UUIDv7).
      * @param {Corti.agentic.agents.AgenticAgentsTasksGetRequest} request
@@ -133,6 +135,8 @@ export class TasksClient {
      *
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.agents.tasks.get("agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40", "task.0192f4c8-4e7c-7d50-b13c-5eaf8a4d9c62")
@@ -170,11 +174,15 @@ export class TasksClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }))}/a2a/tasks/${core.url.encodePathParam(serializers.CommonTaskIdValue.jsonOrThrow(taskId, { omitUndefined: true }))}`,
+                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }), errors.CortiError)}/a2a/tasks/${core.url.encodePathParam(serializers.CommonTaskIdValue.jsonOrThrow(taskId, { omitUndefined: true }), errors.CortiError)}`,
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -218,8 +226,6 @@ export class TasksClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * @param {Corti.CommonAgentIdValue} agentId - Agent identifier (prefixed UUIDv7).
      * @param {Corti.CommonTaskIdValue} taskId - Task identifier (prefixed UUIDv7).
      * @param {TasksClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -227,6 +233,8 @@ export class TasksClient {
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
      * @throws {@link Corti.ConflictError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.agents.tasks.cancel("agt.0192f4c8-2c5a-7b3e-9f1a-3c8d6e2b7a40", "task.0192f4c8-4e7c-7d50-b13c-5eaf8a4d9c62")
@@ -258,11 +266,11 @@ export class TasksClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }))}/a2a/tasks/${core.url.encodePathParam(serializers.CommonTaskIdValue.jsonOrThrow(taskId, { omitUndefined: true }))}:cancel`,
+                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }), errors.CortiError)}/a2a/tasks/${core.url.encodePathParam(serializers.CommonTaskIdValue.jsonOrThrow(taskId, { omitUndefined: true }), errors.CortiError)}:cancel`,
             ),
             method: "POST",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -308,8 +316,6 @@ export class TasksClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * Resubscribe to an in-flight task's event stream over SSE.
      */
     public subscribe(
@@ -339,11 +345,11 @@ export class TasksClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }))}/a2a/tasks/${core.url.encodePathParam(serializers.CommonTaskIdValue.jsonOrThrow(taskId, { omitUndefined: true }))}:subscribe`,
+                `agentic/agents/${core.url.encodePathParam(serializers.CommonAgentIdValue.jsonOrThrow(agentId, { omitUndefined: true }), errors.CortiError)}/a2a/tasks/${core.url.encodePathParam(serializers.CommonTaskIdValue.jsonOrThrow(taskId, { omitUndefined: true }), errors.CortiError)}:subscribe`,
             ),
             method: "POST",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             responseType: "sse",
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,

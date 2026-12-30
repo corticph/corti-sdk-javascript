@@ -7,6 +7,7 @@ import {
 } from "../../../../../../../../../../BaseClient.js";
 import { mergeHeaders, mergeOnlyDefinedHeaders } from "../../../../../../../../../../core/headers.js";
 import * as core from "../../../../../../../../../../core/index.js";
+import { mergeAdditionalBodyParameters } from "../../../../../../../../../../core/requestBody.js";
 import { handleNonStatusCodeError } from "../../../../../../../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../../../../../../../errors/index.js";
 import * as serializers from "../../../../../../../../../../serialization/index.js";
@@ -26,8 +27,6 @@ export class FeedbackClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * Returns all feedback resources submitted for the task by the authenticated user, newest-first. The task must exist, belong to the supplied context, and belong to the authenticated customer. Feedback is scoped to the calling user via row-level security, so the response contains only that user's feedback.
      *
      * @param {Corti.CommonContextIdValue} contextId - Context identifier (prefixed UUIDv7).
@@ -36,6 +35,8 @@ export class FeedbackClient {
      *
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.contexts.tasks.feedback.list("ctx.0192f4c8-3d6b-7c4f-a02b-4d9e7f3c8b51", "task.0192f4c8-4e7c-7d50-b13c-5eaf8a4d9c62")
@@ -64,11 +65,11 @@ export class FeedbackClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }))}/tasks/${core.url.encodePathParam(serializers.CommonTaskIdValue.jsonOrThrow(taskId, { omitUndefined: true }))}/feedback`,
+                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }), errors.CortiError)}/tasks/${core.url.encodePathParam(serializers.CommonTaskIdValue.jsonOrThrow(taskId, { omitUndefined: true }), errors.CortiError)}/feedback`,
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -112,8 +113,6 @@ export class FeedbackClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * Submits feedback about a task as a whole or about a specific user-visible
      * message within the task. The task must exist, belong to the supplied
      * context, and belong to the authenticated customer. Multiple feedback
@@ -128,6 +127,8 @@ export class FeedbackClient {
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
      * @throws {@link Corti.UnprocessableEntityError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.contexts.tasks.feedback.create("ctx.0192f4c8-3d6b-7c4f-a02b-4d9e7f3c8b51", "task.0192f4c8-4e7c-7d50-b13c-5eaf8a4d9c62", {
@@ -183,17 +184,20 @@ export class FeedbackClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }))}/tasks/${core.url.encodePathParam(serializers.CommonTaskIdValue.jsonOrThrow(taskId, { omitUndefined: true }))}/feedback`,
+                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }), errors.CortiError)}/tasks/${core.url.encodePathParam(serializers.CommonTaskIdValue.jsonOrThrow(taskId, { omitUndefined: true }), errors.CortiError)}/feedback`,
             ),
             method: "POST",
             headers: _headers,
             contentType: "application/json",
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             requestType: "json",
-            body: serializers.agentic.contexts.tasks.AgenticFeedbackCreateRequest.jsonOrThrow(request, {
-                unrecognizedObjectKeys: "strip",
-                omitUndefined: true,
-            }),
+            body: mergeAdditionalBodyParameters(
+                serializers.agentic.contexts.tasks.AgenticFeedbackCreateRequest.jsonOrThrow(request, {
+                    unrecognizedObjectKeys: "strip",
+                    omitUndefined: true,
+                }),
+                requestOptions?.additionalBodyParameters,
+            ),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -241,8 +245,6 @@ export class FeedbackClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * Soft-deletes a single feedback resource the authenticated user submitted for the task. The task must exist, belong to the supplied context, and belong to the authenticated customer. Idempotent: deleting a feedback resource that does not exist (or has already been deleted) returns `204`.
      *
      * @param {Corti.CommonContextIdValue} contextId - Context identifier (prefixed UUIDv7).
@@ -252,6 +254,8 @@ export class FeedbackClient {
      *
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.contexts.tasks.feedback.delete("ctx.0192f4c8-3d6b-7c4f-a02b-4d9e7f3c8b51", "task.0192f4c8-4e7c-7d50-b13c-5eaf8a4d9c62", "fb.0192f4c8-7e2a-7b3c-9d4e-5f6a7b8c9d01")
@@ -282,11 +286,11 @@ export class FeedbackClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }))}/tasks/${core.url.encodePathParam(serializers.CommonTaskIdValue.jsonOrThrow(taskId, { omitUndefined: true }))}/feedback/${core.url.encodePathParam(serializers.AgenticFeedbackIdValue.jsonOrThrow(feedbackId, { omitUndefined: true }))}`,
+                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }), errors.CortiError)}/tasks/${core.url.encodePathParam(serializers.CommonTaskIdValue.jsonOrThrow(taskId, { omitUndefined: true }), errors.CortiError)}/feedback/${core.url.encodePathParam(serializers.AgenticFeedbackIdValue.jsonOrThrow(feedbackId, { omitUndefined: true }), errors.CortiError)}`,
             ),
             method: "DELETE",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,

@@ -70,7 +70,7 @@ export class StreamSocket {
     }
 
     /** The current state of the connection; this is one of the readyState constants. */
-    get readyState(): number {
+    get readyState(): core.ReconnectingWebSocket.ReadyState {
         return this.socket.readyState;
     }
 
@@ -88,6 +88,22 @@ export class StreamSocket {
         this.eventHandlers[event] = callback;
     }
 
+    /**
+     * @param event - The event to detach from.
+     * @param callback - The callback previously registered with `on`. No-op if it is not the callback currently registered for this event.
+     * Usage:
+     * ```typescript
+     * const handler = () => console.log('The websocket is open');
+     * this.on('open', handler);
+     * this.off('open', handler);
+     * ```
+     */
+    public off<T extends keyof StreamSocket.EventHandlers>(event: T, callback: StreamSocket.EventHandlers[T]): void {
+        if (this.eventHandlers[event] === callback) {
+            delete this.eventHandlers[event];
+        }
+    }
+
     public sendConfiguration(message: Corti.StreamConfigMessage): void {
         this.assertSocketIsOpen();
         const jsonPayload = StreamConfigMessage.jsonOrThrow(message, {
@@ -100,7 +116,7 @@ export class StreamSocket {
         this.socket.send(JSON.stringify(jsonPayload));
     }
 
-    public sendAudio(message: ArrayBufferLike | Blob | ArrayBufferView): void {
+    public sendAudio(message: ArrayBuffer | Blob | ArrayBufferView): void {
         this.assertSocketIsOpen();
         this.sendBinary(message);
     }
@@ -129,14 +145,25 @@ export class StreamSocket {
         this.socket.send(JSON.stringify(jsonPayload));
     }
 
-    /** Connect to the websocket and register event handlers. */
+    /** Connect to the websocket and register event handlers. Safe to call multiple times: each handler is only registered if it is not already attached. */
     public connect(): StreamSocket {
         this.socket.reconnect();
 
-        this.socket.addEventListener("open", this.handleOpen);
-        this.socket.addEventListener("message", this.handleMessage);
-        this.socket.addEventListener("close", this.handleClose);
-        this.socket.addEventListener("error", this.handleError);
+        if (!this.socket.hasEventListener("open", this.handleOpen)) {
+            this.socket.addEventListener("open", this.handleOpen);
+        }
+
+        if (!this.socket.hasEventListener("message", this.handleMessage)) {
+            this.socket.addEventListener("message", this.handleMessage);
+        }
+
+        if (!this.socket.hasEventListener("close", this.handleClose)) {
+            this.socket.addEventListener("close", this.handleClose);
+        }
+
+        if (!this.socket.hasEventListener("error", this.handleError)) {
+            this.socket.addEventListener("error", this.handleError);
+        }
 
         return this;
     }
@@ -153,21 +180,10 @@ export class StreamSocket {
         this.socket.removeEventListener("error", this.handleError);
     }
 
-    /** Returns a promise that resolves when the websocket is open. */
+    /** Returns a promise that resolves when the websocket is open, and rejects if it errors or closes before opening. */
     public async waitForOpen(): Promise<core.ReconnectingWebSocket> {
-        if (this.socket.readyState === core.ReconnectingWebSocket.OPEN) {
-            return this.socket;
-        }
-
-        return new Promise((resolve, reject) => {
-            this.socket.addEventListener("open", () => {
-                resolve(this.socket);
-            });
-
-            this.socket.addEventListener("error", (event: unknown) => {
-                reject(event);
-            });
-        });
+        await this.socket.waitForOpen();
+        return this.socket;
     }
 
     /** Asserts that the websocket is open. */
@@ -176,13 +192,13 @@ export class StreamSocket {
             throw new Error("Socket is not connected.");
         }
 
-        if (this.socket.readyState !== core.ReconnectingWebSocket.OPEN) {
+        if (this.socket.readyState !== core.ReconnectingWebSocket.ReadyState.OPEN) {
             throw new Error("Socket is not open.");
         }
     }
 
     /** Send a binary payload to the websocket. */
-    protected sendBinary(payload: ArrayBufferLike | Blob | ArrayBufferView): void {
+    protected sendBinary(payload: ArrayBuffer | Blob | ArrayBufferView): void {
         this.socket.send(payload);
     }
 }

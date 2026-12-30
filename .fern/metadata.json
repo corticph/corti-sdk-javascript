@@ -1,7 +1,7 @@
 {
-    "cliVersion": "5.194.0",
+    "cliVersion": "5.258.0",
     "generatorName": "fernapi/fern-typescript-node-sdk",
-    "generatorVersion": "3.54.0",
+    "generatorVersion": "3.111.1",
     "generatorConfig": {
         "namespaceExport": "Corti",
         "noSerdeLayer": false,
@@ -11,7 +11,7 @@
         "generateSubpackageExports": false,
         "inlinePathParameters": false,
         "extraDevDependencies": {
-            "@faker-js/faker": "^9.9.0"
+            "@faker-js/faker": "^10.5.0"
         },
         "packageJson": {
             "scripts": {
@@ -34,6 +34,10 @@
             }
         }
     },
-    "originGitCommit": "c109b6f5fc5b1b969e5b4baec3dfcc51e2556262",
+    "originGitCommit": "c139b24218a786659fed9a4d49383095f84a4fda",
+    "originGitCommitIsDirty": false,
+    "invokedBy": "ci",
+    "requestedVersion": "0.0.0-dev",
+    "ciProvider": "github",
     "sdkVersion": "0.0.0-dev"
 }

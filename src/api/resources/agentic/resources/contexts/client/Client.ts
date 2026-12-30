@@ -29,101 +29,6 @@ export class ContextsClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
-     * Lists contexts matching the filters.
-     * **Future scope**: not yet implemented; the server currently returns an empty page and ignores all parameters.
-     *
-     * @param {Corti.agentic.AgenticContextsListRequest} request
-     * @param {ContextsClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link Corti.UnauthorizedError}
-     *
-     * @example
-     *     await client.agentic.contexts.list()
-     */
-    public async list(
-        request: Corti.agentic.AgenticContextsListRequest = {},
-        requestOptions?: ContextsClient.RequestOptions,
-    ): Promise<core.Page<Corti.AgenticContext, Corti.AgenticContextsListResponse>> {
-        const list = core.HttpResponsePromise.interceptFunction(
-            async (
-                request: Corti.agentic.AgenticContextsListRequest,
-            ): Promise<core.WithRawResponse<Corti.AgenticContextsListResponse>> => {
-                const { agentId, from: from_, to, pageSize, pageToken } = request;
-                const _queryParams: Record<string, unknown> = {
-                    agentId,
-                    from: from_ != null ? from_?.toISOString() : undefined,
-                    to: to != null ? to?.toISOString() : undefined,
-                    pageSize,
-                    pageToken,
-                };
-                const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-                const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
-                    _authRequest.headers,
-                    this._options?.headers,
-                    mergeOnlyDefinedHeaders({ "Tenant-Name": requestOptions?.tenantName ?? this._options?.tenantName }),
-                    requestOptions?.headers,
-                );
-                const _response = await core.fetcher({
-                    url: core.url.join(
-                        (await core.Supplier.get(this._options.baseUrl)) ??
-                            (await core.Supplier.get(this._options.environment)).base,
-                        "agentic/contexts",
-                    ),
-                    method: "GET",
-                    headers: _headers,
-                    queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
-                    timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
-                    maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
-                    abortSignal: requestOptions?.abortSignal,
-                    fetchFn: this._options?.fetch,
-                    logging: this._options.logging,
-                });
-                if (_response.ok) {
-                    return {
-                        data: serializers.AgenticContextsListResponse.parseOrThrow(_response.body, {
-                            unrecognizedObjectKeys: "passthrough",
-                            allowUnrecognizedUnionMembers: true,
-                            allowUnrecognizedEnumValues: true,
-                            skipValidation: true,
-                            breadcrumbsPrefix: ["response"],
-                        }),
-                        rawResponse: _response.rawResponse,
-                    };
-                }
-                if (_response.error.reason === "status-code") {
-                    switch (_response.error.statusCode) {
-                        case 401:
-                            throw new Corti.UnauthorizedError(_response.error.body, _response.rawResponse);
-                        default:
-                            throw new errors.CortiError({
-                                statusCode: _response.error.statusCode,
-                                body: _response.error.body,
-                                rawResponse: _response.rawResponse,
-                            });
-                    }
-                }
-                return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/agentic/contexts");
-            },
-        );
-        const dataWithRawResponse = await list(request).withRawResponse();
-        return new core.Page<Corti.AgenticContext, Corti.AgenticContextsListResponse>({
-            response: dataWithRawResponse.data,
-            rawResponse: dataWithRawResponse.rawResponse,
-            hasNextPage: (response) =>
-                response?.nextPageToken != null &&
-                !(typeof response?.nextPageToken === "string" && response?.nextPageToken === ""),
-            getItems: (response) => response?.contexts ?? [],
-            loadPage: (response) => {
-                return list(core.setObjectProperty(request, "pageToken", response?.nextPageToken));
-            },
-        });
-    }
-
-    /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * Returns the context's metadata together with its `tasks`, oldest first.
      * Each task carries its full message `history`; the user's prompt for a
      * task is the `ROLE_USER` message within that task's history (there is no
@@ -135,6 +40,8 @@ export class ContextsClient {
      *
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.contexts.get("ctx.0192f4c8-3d6b-7c4f-a02b-4d9e7f3c8b51")
@@ -167,11 +74,15 @@ export class ContextsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }))}`,
+                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }), errors.CortiError)}`,
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -210,13 +121,13 @@ export class ContextsClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * @param {Corti.CommonContextIdValue} contextId - Context identifier (prefixed UUIDv7).
      * @param {ContextsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.contexts.delete("ctx.0192f4c8-3d6b-7c4f-a02b-4d9e7f3c8b51")
@@ -243,11 +154,11 @@ export class ContextsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }))}`,
+                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }), errors.CortiError)}`,
             ),
             method: "DELETE",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -282,8 +193,6 @@ export class ContextsClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * Returns the execution traces for the context — LLM calls, tool
      * executions, and token usage — in OpenInference format. Traces are
      * ordered newest-first and paginated; each page returns up to `pageSize`
@@ -296,6 +205,8 @@ export class ContextsClient {
      * @throws {@link Corti.BadRequestError}
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.contexts.trace("ctx.0192f4c8-3d6b-7c4f-a02b-4d9e7f3c8b51")
@@ -325,11 +236,15 @@ export class ContextsClient {
                     url: core.url.join(
                         (await core.Supplier.get(this._options.baseUrl)) ??
                             (await core.Supplier.get(this._options.environment)).base,
-                        `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }))}/trace`,
+                        `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }), errors.CortiError)}/trace`,
                     ),
                     method: "GET",
                     headers: _headers,
-                    queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
+                    queryString: core.url
+                        .queryBuilder()
+                        .addMany(_queryParams)
+                        .mergeAdditional(requestOptions?.queryParams)
+                        .build(),
                     timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
                     maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
                     abortSignal: requestOptions?.abortSignal,

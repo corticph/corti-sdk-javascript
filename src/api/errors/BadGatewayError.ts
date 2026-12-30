@@ -5,6 +5,8 @@ import * as errors from "../../errors/index.js";
 import type * as Corti from "../index.js";
 
 export class BadGatewayError extends errors.CortiError {
+    public declare readonly body: Corti.ErrorResponse;
+
     constructor(body: Corti.ErrorResponse, rawResponse?: core.RawResponse) {
         super({
             message: "BadGatewayError",
@@ -17,6 +19,6 @@ export class BadGatewayError extends errors.CortiError {
             Error.captureStackTrace(this, this.constructor);
         }
 
-        this.name = this.constructor.name;
+        this.name = "BadGatewayError";
     }
 }

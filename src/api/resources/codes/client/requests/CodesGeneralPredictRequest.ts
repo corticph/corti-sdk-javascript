@@ -32,6 +32,8 @@ import type * as Corti from "../../../../index.js";
  *     }
  */
 export interface CodesGeneralPredictRequest {
+    /** With the optional header `X-Corti-Retention-Policy: none`, the API processes the request as expected, but does not retain data. Endpoints that persist data do not save it. Endpoints that do not persist data leave no record of the request. The response includes the header `X-Corti-Retention-Policy: acknowledged` to confirm that the API applied the retention preference. If you omit the header or set it to any other value, the default retention policy applies and the API retains the data. */
+    cortiRetentionPolicy?: Corti.CodesPredictRequestXCortiRetentionPolicy;
     /** List of coding systems for prediction */
     system: Corti.CommonCodingSystemEnum[];
     /** Select either `text` or `documentId` as input context to the model for code prediction. Evidence indices in the response map to this array. */

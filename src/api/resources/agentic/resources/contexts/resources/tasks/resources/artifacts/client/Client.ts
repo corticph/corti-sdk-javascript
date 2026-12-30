@@ -26,8 +26,6 @@ export class ArtifactsClient {
     }
 
     /**
-     * @beta This endpoint is in pre-release and may change.
-     *
      * Returns an artifact produced by a task within a context. File parts may
      * carry inline `bytes` or a `uri` to fetch the content out of band.
      *
@@ -39,6 +37,8 @@ export class ArtifactsClient {
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.ForbiddenError}
      * @throws {@link Corti.NotFoundError}
+     * @throws {@link errors.CortiError}
+     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.contexts.tasks.artifacts.get("ctx.0192f4c8-3d6b-7c4f-a02b-4d9e7f3c8b51", "task.0192f4c8-4e7c-7d50-b13c-5eaf8a4d9c62", "art.0192f4c8-6a9e-7f72-a35e-70c1ac6fbe84")
@@ -69,11 +69,11 @@ export class ArtifactsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }))}/tasks/${core.url.encodePathParam(serializers.CommonTaskIdValue.jsonOrThrow(taskId, { omitUndefined: true }))}/artifacts/${core.url.encodePathParam(serializers.CommonArtifactIdValue.jsonOrThrow(artifactId, { omitUndefined: true }))}`,
+                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }), errors.CortiError)}/tasks/${core.url.encodePathParam(serializers.CommonTaskIdValue.jsonOrThrow(taskId, { omitUndefined: true }), errors.CortiError)}/artifacts/${core.url.encodePathParam(serializers.CommonArtifactIdValue.jsonOrThrow(artifactId, { omitUndefined: true }), errors.CortiError)}`,
             ),
             method: "GET",
             headers: _headers,
-            queryParameters: requestOptions?.queryParams,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,

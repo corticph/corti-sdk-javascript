@@ -4,6 +4,7 @@ import type { BaseClientOptions } from "../../../../BaseClient.js";
 import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } from "../../../../BaseClient.js";
 import { mergeHeaders } from "../../../../core/headers.js";
 import * as core from "../../../../core/index.js";
+import * as errors from "../../../../errors/index.js";
 import { StreamSocket } from "./Socket.js";
 
 export declare namespace StreamClient {
@@ -13,18 +14,22 @@ export declare namespace StreamClient {
         id: string;
         tenantName: string;
         token: string;
+        /** WebSocket subprotocols to use for the connection. */
+        protocols?: string | string[];
         /** Additional query parameters to send with the websocket connect request. */
         queryParams?: Record<string, unknown>;
         /** Arbitrary headers to send with the websocket connect request. */
         headers?: Record<string, string>;
         /** Enable debug mode on the websocket. Defaults to false. */
         debug?: boolean;
-        /** Number of reconnect attempts. Defaults to 30. */
+        /** Maximum number of times to automatically reconnect after the connection closes unexpectedly. Defaults to 30. Set to 0 to disable reconnecting. */
         reconnectAttempts?: number;
         /** The timeout for establishing the WebSocket connection in seconds. */
         connectionTimeoutInSeconds?: number;
         /** A signal to abort the WebSocket connection. */
         abortSignal?: AbortSignal;
+        /** Decides whether a server close event should trigger a reconnect. Not consulted for connection errors, timeouts, or internal closes. Return false to treat the close as terminal. Defaults to reconnecting on any server close code other than 1000. */
+        shouldReconnect?: (event: core.CloseEvent) => boolean;
     }
 }
 
@@ -40,32 +45,35 @@ export class StreamClient {
             id,
             tenantName,
             token,
+            protocols,
             queryParams,
             headers,
             debug,
             reconnectAttempts,
             connectionTimeoutInSeconds,
             abortSignal,
+            shouldReconnect,
         } = args;
         const _queryParams: Record<string, unknown> = {
             "tenant-name": tenantName,
             token,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
-        const _headers: Record<string, unknown> = mergeHeaders(_authRequest.headers, headers);
+        const _headers: Record<string, unknown> = mergeHeaders(_authRequest.headers, this._options?.headers, headers);
         const socket = new core.ReconnectingWebSocket({
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).wss,
-                `/interactions/${core.url.encodePathParam(id)}/streams`,
+                `/interactions/${core.url.encodePathParam(id, errors.CortiError)}/streams`,
             ),
-            protocols: [],
+            protocols: protocols ?? [],
             queryParameters: { ..._queryParams, ...queryParams },
             headers: _headers,
             options: {
                 debug: debug ?? false,
                 maxRetries: reconnectAttempts ?? 30,
                 connectionTimeout: connectionTimeoutInSeconds != null ? connectionTimeoutInSeconds * 1000 : undefined,
+                shouldReconnect,
             },
             abortSignal: abortSignal,
         });

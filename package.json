@@ -71,18 +71,18 @@
         "test:integration:empty-state": "vitest run --config vitest.integration.config.mts --project integration-empty-state"
     },
     "dependencies": {
-        "ws": "^8.16.0"
+        "ws": "^8.20.0"
     },
     "devDependencies": {
-        "webpack": "^5.97.1",
-        "ts-loader": "^9.5.1",
-        "@types/ws": "^8.5.10",
-        "vitest": "^3.2.4",
+        "webpack": "^5.105.4",
+        "ts-loader": "^9.5.4",
+        "@types/ws": "^8.18.1",
+        "vitest": "^4.1.1",
         "msw": "2.11.2",
-        "@types/node": "^18.19.70",
-        "typescript": "~5.7.2",
-        "@biomejs/biome": "2.4.3",
-        "@faker-js/faker": "^9.9.0"
+        "@types/node": "^20.0.0",
+        "typescript": "~5.9.3",
+        "@biomejs/biome": "2.4.10",
+        "@faker-js/faker": "^10.5.0"
     },
     "browser": {
         "fs": false,
@@ -91,7 +91,7 @@
         "stream": false,
         "crypto": false
     },
-    "packageManager": "pnpm@10.20.0",
+    "packageManager": "pnpm@10.33.0",
     "engines": {
         "node": ">=18.0.0"
     },
