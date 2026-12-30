@@ -11,7 +11,7 @@ import { X_CORTI_ANALYTICS } from "./utils/analytics.js";
 import { authToBaseOptions } from "./utils/authToBaseOptions.js";
 import { type Environment, getEnvironment } from "./utils/environment.js";
 import { resolveClientOptions } from "./utils/resolveClientOptions.js";
-import { setDefaultWithCredentials } from "./utils/withCredentialsConfig.js";
+import { getDefaultWithCredentials, setDefaultWithCredentials } from "./utils/withCredentialsConfig.js";
 
 type OptionsBase = Omit<
     BaseCortiClient.Options,
@@ -188,4 +188,43 @@ export class CortiClient extends BaseCortiClient {
 
         return headers;
     };
+
+    /**
+     * Makes a passthrough request with the client's auth, tenant, retry and logging settings.
+     * Relative paths resolve against the API base URL (`getEnvironmentUrls().base`).
+     *
+     * Overrides the generated method, which resolves against the environment's `login`
+     * URL: relative paths would hit the auth server, and API URLs would lose their auth headers.
+     *
+     * @example
+     * ```typescript
+     * const response = await client.fetch("/interactions", { method: "GET" });
+     * ```
+     */
+    public override async fetch(
+        input: Request | string | URL,
+        init?: RequestInit,
+        requestOptions?: core.PassthroughRequest.RequestOptions,
+    ): Promise<Response> {
+        // Apply the global withCredentials default, like the patched fetcher does for generated endpoints
+        const effectiveInit =
+            getDefaultWithCredentials() === true && !(input instanceof Request) && init?.credentials == null
+                ? { ...init, credentials: "include" as const }
+                : init;
+
+        return core.makePassthroughRequest(
+            input,
+            effectiveInit,
+            {
+                baseUrl: async () => (await this.getEnvironmentUrls()).base,
+                headers: this._options.headers,
+                timeoutInSeconds: this._options.timeoutInSeconds,
+                maxRetries: this._options.maxRetries,
+                fetch: this._options.fetch,
+                logging: this._options.logging,
+                getAuthHeaders: async () => (await this._options.authProvider.getAuthRequest()).headers,
+            },
+            requestOptions,
+        );
+    }
 }
