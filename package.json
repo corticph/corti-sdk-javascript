@@ -95,20 +95,5 @@
     "engines": {
         "node": ">=18.0.0"
     },
-    "sideEffects": false,
-    "pnpm": {
-        "overrides": {
-            "vite": "^7.3.8",
-            "postcss": "^8.5.23",
-            "nanoid": "^3.3.18",
-            "picomatch@2": "^2.3.2",
-            "picomatch@4": "^4.0.4",
-            "fast-uri": "^3.1.9",
-            "browserslist": "^4.28.7",
-            "baseline-browser-mapping": "^2.11.0",
-            "terser": "^5.51.3",
-            "semver": "^7.8.6",
-            "source-map-js": "^1.2.2"
-        }
-    }
+    "sideEffects": false
 }
