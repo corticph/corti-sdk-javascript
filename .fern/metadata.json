@@ -11,9 +11,7 @@
         "generateSubpackageExports": false,
         "inlinePathParameters": false,
         "extraDevDependencies": {
-            "@faker-js/faker": "^10.5.0",
-            "vitest": "^4.1.12",
-            "@types/node": "^20.0.0"
+            "@faker-js/faker": "^10.5.0"
         },
         "packageJson": {
             "pnpm": {
@@ -51,6 +49,6 @@
             }
         }
     },
-    "originGitCommit": "002095e6ebca68e6a30332a535d8002da0956fa5",
+    "originGitCommit": "f51a5b5cd916ab2918adae5758bb0db60881b85a",
     "sdkVersion": "0.0.0-dev"
 }
