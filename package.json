@@ -77,9 +77,9 @@
         "webpack": "^5.97.1",
         "ts-loader": "^9.5.1",
         "@types/ws": "^8.5.10",
-        "vitest": "^3.2.4",
+        "vitest": "^4.1.12",
         "msw": "2.11.2",
-        "@types/node": "^18.19.70",
+        "@types/node": "^20.0.0",
         "typescript": "~5.7.2",
         "@biomejs/biome": "2.4.3",
         "@faker-js/faker": "^10.5.0"
