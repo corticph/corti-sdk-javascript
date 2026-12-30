@@ -33,8 +33,6 @@ export class RecordingsClient {
      * @throws {@link Corti.ForbiddenError}
      * @throws {@link Corti.InternalServerError}
      * @throws {@link Corti.GatewayTimeoutError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.recordings.list("f47ac10b-58cc-4372-a567-0e02b2c3d479")
@@ -81,15 +79,11 @@ export class RecordingsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `interactions/${core.url.encodePathParam(serializers.Uuid.jsonOrThrow(id, { omitUndefined: true }), errors.CortiError)}/recordings/`,
+                `interactions/${core.url.encodePathParam(serializers.Uuid.jsonOrThrow(id, { omitUndefined: true }))}/recordings/`,
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url
-                .queryBuilder()
-                .addMany(_queryParams)
-                .mergeAdditional(requestOptions?.queryParams)
-                .build(),
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -165,8 +159,6 @@ export class RecordingsClient {
      * @throws {@link Corti.ForbiddenError}
      * @throws {@link Corti.InternalServerError}
      * @throws {@link Corti.GatewayTimeoutError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      */
     public upload(
         uploadable: core.file.Uploadable,
@@ -194,12 +186,12 @@ export class RecordingsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `interactions/${core.url.encodePathParam(serializers.Uuid.jsonOrThrow(id, { omitUndefined: true }), errors.CortiError)}/recordings/`,
+                `interactions/${core.url.encodePathParam(serializers.Uuid.jsonOrThrow(id, { omitUndefined: true }))}/recordings/`,
             ),
             method: "POST",
             headers: _headers,
             contentType: "application/octet-stream",
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             requestType: "bytes",
             duplex: "half",
             body: _binaryUploadRequest.body,
@@ -275,8 +267,6 @@ export class RecordingsClient {
      * @throws {@link Corti.NotFoundError}
      * @throws {@link Corti.InternalServerError}
      * @throws {@link Corti.GatewayTimeoutError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      */
     public get(
         id: Corti.Uuid,
@@ -302,11 +292,11 @@ export class RecordingsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `interactions/${core.url.encodePathParam(serializers.Uuid.jsonOrThrow(id, { omitUndefined: true }), errors.CortiError)}/recordings/${core.url.encodePathParam(serializers.Uuid.jsonOrThrow(recordingId, { omitUndefined: true }), errors.CortiError)}`,
+                `interactions/${core.url.encodePathParam(serializers.Uuid.jsonOrThrow(id, { omitUndefined: true }))}/recordings/${core.url.encodePathParam(serializers.Uuid.jsonOrThrow(recordingId, { omitUndefined: true }))}`,
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             responseType: "binary-response",
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
@@ -376,8 +366,6 @@ export class RecordingsClient {
      * @throws {@link Corti.NotFoundError}
      * @throws {@link Corti.InternalServerError}
      * @throws {@link Corti.GatewayTimeoutError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.recordings.delete("f47ac10b-58cc-4372-a567-0e02b2c3d479", "f47ac10b-58cc-4372-a567-0e02b2c3d479")
@@ -406,11 +394,11 @@ export class RecordingsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `interactions/${core.url.encodePathParam(serializers.Uuid.jsonOrThrow(id, { omitUndefined: true }), errors.CortiError)}/recordings/${core.url.encodePathParam(serializers.Uuid.jsonOrThrow(recordingId, { omitUndefined: true }), errors.CortiError)}`,
+                `interactions/${core.url.encodePathParam(serializers.Uuid.jsonOrThrow(id, { omitUndefined: true }))}/recordings/${core.url.encodePathParam(serializers.Uuid.jsonOrThrow(recordingId, { omitUndefined: true }))}`,
             ),
             method: "DELETE",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,

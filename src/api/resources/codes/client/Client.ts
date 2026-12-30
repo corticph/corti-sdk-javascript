@@ -4,7 +4,6 @@ import type { BaseClientOptions, BaseRequestOptions } from "../../../../BaseClie
 import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } from "../../../../BaseClient.js";
 import { mergeHeaders, mergeOnlyDefinedHeaders } from "../../../../core/headers.js";
 import * as core from "../../../../core/index.js";
-import { mergeAdditionalBodyParameters } from "../../../../core/requestBody.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
 import * as serializers from "../../../../serialization/index.js";
@@ -34,8 +33,6 @@ export class CodesClient {
      * @throws {@link Corti.InternalServerError}
      * @throws {@link Corti.BadGatewayError}
      * @throws {@link Corti.GatewayTimeoutError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.codes.predict({
@@ -96,15 +93,12 @@ export class CodesClient {
             method: "POST",
             headers: _headers,
             contentType: "application/json",
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             requestType: "json",
-            body: mergeAdditionalBodyParameters(
-                serializers.CodesGeneralPredictRequest.jsonOrThrow(_body, {
-                    unrecognizedObjectKeys: "strip",
-                    omitUndefined: true,
-                }),
-                requestOptions?.additionalBodyParameters,
-            ),
+            body: serializers.CodesGeneralPredictRequest.jsonOrThrow(_body, {
+                unrecognizedObjectKeys: "strip",
+                omitUndefined: true,
+            }),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,

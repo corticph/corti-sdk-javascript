@@ -4,7 +4,6 @@ import type { BaseClientOptions, BaseRequestOptions } from "../../../../../../Ba
 import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } from "../../../../../../BaseClient.js";
 import { mergeHeaders, mergeOnlyDefinedHeaders } from "../../../../../../core/headers.js";
 import * as core from "../../../../../../core/index.js";
-import { mergeAdditionalBodyParameters } from "../../../../../../core/requestBody.js";
 import { handleNonStatusCodeError } from "../../../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../../../errors/index.js";
 import * as serializers from "../../../../../../serialization/index.js";
@@ -35,9 +34,6 @@ export class SectionsClient {
      *
      * @param {Corti.documents.GuidedSectionsListRequest} request
      * @param {SectionsClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.documents.sections.list()
@@ -83,11 +79,7 @@ export class SectionsClient {
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url
-                .queryBuilder()
-                .addMany(_queryParams)
-                .mergeAdditional(requestOptions?.queryParams)
-                .build(),
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -127,8 +119,6 @@ export class SectionsClient {
      * @param {SectionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Corti.BadRequestError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.documents.sections.create({
@@ -163,15 +153,12 @@ export class SectionsClient {
             method: "POST",
             headers: _headers,
             contentType: "application/json",
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             requestType: "json",
-            body: mergeAdditionalBodyParameters(
-                serializers.GuidedSectionsCreateRequest.jsonOrThrow(request, {
-                    unrecognizedObjectKeys: "strip",
-                    omitUndefined: true,
-                }),
-                requestOptions?.additionalBodyParameters,
-            ),
+            body: serializers.GuidedSectionsCreateRequest.jsonOrThrow(request, {
+                unrecognizedObjectKeys: "strip",
+                omitUndefined: true,
+            }),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -216,8 +203,6 @@ export class SectionsClient {
      * @param {SectionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Corti.NotFoundError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.documents.sections.get("sectionID")
@@ -244,11 +229,11 @@ export class SectionsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `documents/sections/${core.url.encodePathParam(sectionID, errors.CortiError)}`,
+                `documents/sections/${core.url.encodePathParam(sectionID)}`,
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -297,8 +282,6 @@ export class SectionsClient {
      *
      * @throws {@link Corti.NotFoundError}
      * @throws {@link Corti.ConflictError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.documents.sections.delete("sectionID")
@@ -322,11 +305,11 @@ export class SectionsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `documents/sections/${core.url.encodePathParam(sectionID, errors.CortiError)}`,
+                `documents/sections/${core.url.encodePathParam(sectionID)}`,
             ),
             method: "DELETE",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -370,8 +353,6 @@ export class SectionsClient {
      *
      * @throws {@link Corti.BadRequestError}
      * @throws {@link Corti.NotFoundError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.documents.sections.update("sectionID")
@@ -400,20 +381,17 @@ export class SectionsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `documents/sections/${core.url.encodePathParam(sectionID, errors.CortiError)}`,
+                `documents/sections/${core.url.encodePathParam(sectionID)}`,
             ),
             method: "PATCH",
             headers: _headers,
             contentType: "application/json",
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             requestType: "json",
-            body: mergeAdditionalBodyParameters(
-                serializers.documents.GuidedSectionsUpdateRequest.jsonOrThrow(request, {
-                    unrecognizedObjectKeys: "strip",
-                    omitUndefined: true,
-                }),
-                requestOptions?.additionalBodyParameters,
-            ),
+            body: serializers.documents.GuidedSectionsUpdateRequest.jsonOrThrow(request, {
+                unrecognizedObjectKeys: "strip",
+                omitUndefined: true,
+            }),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -480,8 +458,6 @@ export class SectionsClient {
      * @param {SectionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Corti.NotFoundError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.documents.sections.impact("sectionID")
@@ -508,11 +484,11 @@ export class SectionsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `documents/sections/${core.url.encodePathParam(sectionID, errors.CortiError)}/impact`,
+                `documents/sections/${core.url.encodePathParam(sectionID)}/impact`,
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,

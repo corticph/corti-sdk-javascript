@@ -16,6 +16,6 @@ export class ConflictError extends errors.CortiError {
             Error.captureStackTrace(this, this.constructor);
         }
 
-        this.name = "ConflictError";
+        this.name = this.constructor.name;
     }
 }

@@ -71,17 +71,17 @@
         "test:integration:empty-state": "vitest run --config vitest.integration.config.mts --project integration-empty-state"
     },
     "dependencies": {
-        "ws": "^8.20.0"
+        "ws": "^8.16.0"
     },
     "devDependencies": {
-        "webpack": "^5.105.4",
-        "ts-loader": "^9.5.4",
-        "@types/ws": "^8.18.1",
-        "vitest": "^4.1.1",
+        "webpack": "^5.97.1",
+        "ts-loader": "^9.5.1",
+        "@types/ws": "^8.5.10",
+        "vitest": "^4.1.12",
         "msw": "2.11.2",
         "@types/node": "^20.0.0",
-        "typescript": "~5.9.3",
-        "@biomejs/biome": "2.4.10",
+        "typescript": "~5.7.2",
+        "@biomejs/biome": "2.4.3",
         "@faker-js/faker": "^10.5.0"
     },
     "browser": {
@@ -91,9 +91,24 @@
         "stream": false,
         "crypto": false
     },
-    "packageManager": "pnpm@10.33.0",
+    "packageManager": "pnpm@10.20.0",
     "engines": {
         "node": ">=18.0.0"
     },
-    "sideEffects": false
+    "sideEffects": false,
+    "pnpm": {
+        "overrides": {
+            "vite": "^7.3.8",
+            "postcss": "^8.5.23",
+            "nanoid": "^3.3.18",
+            "picomatch@2": "^2.3.2",
+            "picomatch@4": "^4.0.4",
+            "fast-uri": "^3.1.9",
+            "browserslist": "^4.28.7",
+            "baseline-browser-mapping": "^2.11.0",
+            "terser": "^5.51.3",
+            "semver": "^7.8.6",
+            "source-map-js": "^1.2.2"
+        }
+    }
 }

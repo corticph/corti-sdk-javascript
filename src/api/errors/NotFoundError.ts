@@ -16,6 +16,6 @@ export class NotFoundError extends errors.CortiError {
             Error.captureStackTrace(this, this.constructor);
         }
 
-        this.name = "NotFoundError";
+        this.name = this.constructor.name;
     }
 }

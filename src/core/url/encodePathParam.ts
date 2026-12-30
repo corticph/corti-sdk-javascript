@@ -1,7 +1,4 @@
-export function encodePathParam(
-    param: unknown,
-    InvalidPathParameterError?: new (args: { message: string }) => Error,
-): string {
+export function encodePathParam(param: unknown): string {
     if (param === null) {
         return "null";
     }
@@ -17,11 +14,5 @@ export function encodePathParam(
             param = String(param);
             break;
     }
-    const encoded = encodeURIComponent(param as string | number | boolean);
-    // "." and ".." are dot segments: URL resolution would remove them and send the request to a different path.
-    if (encoded === "." || encoded === "..") {
-        const message = `Invalid path parameter "${encoded}": "." and ".." are not allowed because they change the request path.`;
-        throw InvalidPathParameterError != null ? new InvalidPathParameterError({ message }) : new Error(message);
-    }
-    return encoded;
+    return encodeURIComponent(param as string | number | boolean);
 }

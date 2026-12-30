@@ -155,14 +155,10 @@ function validateAndTransformRecord<TransformedKey extends string | number, Tran
             result[transformedKey.value] = transformedValue.value;
         } else {
             if (!transformedKey.ok) {
-                for (const error of transformedKey.errors) {
-                    errors.push(error);
-                }
+                errors.push(...transformedKey.errors);
             }
             if (!transformedValue.ok) {
-                for (const error of transformedValue.errors) {
-                    errors.push(error);
-                }
+                errors.push(...transformedValue.errors);
             }
         }
     }

@@ -4,7 +4,6 @@ import type { BaseClientOptions, BaseRequestOptions } from "../../../../BaseClie
 import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } from "../../../../BaseClient.js";
 import { mergeHeaders, mergeOnlyDefinedHeaders } from "../../../../core/headers.js";
 import * as core from "../../../../core/index.js";
-import { mergeAdditionalBodyParameters } from "../../../../core/requestBody.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
 import * as serializers from "../../../../serialization/index.js";
@@ -26,9 +25,6 @@ export class AuthClient {
     /**
      * @param {Corti.OAuthTokenRequest} request
      * @param {AuthClient.RequestOptions} requestOptions - Request-specific configuration.
-     *
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.auth.getToken({
@@ -61,15 +57,12 @@ export class AuthClient {
             method: "POST",
             headers: _headers,
             contentType: "application/x-www-form-urlencoded",
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             requestType: "form",
-            body: mergeAdditionalBodyParameters(
-                serializers.OAuthTokenRequest.jsonOrThrow(request, {
-                    unrecognizedObjectKeys: "strip",
-                    omitUndefined: true,
-                }),
-                requestOptions?.additionalBodyParameters,
-            ),
+            body: serializers.OAuthTokenRequest.jsonOrThrow(request, {
+                unrecognizedObjectKeys: "strip",
+                omitUndefined: true,
+            }),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -110,8 +103,6 @@ export class AuthClient {
      *
      * @throws {@link Corti.BadRequestError}
      * @throws {@link Corti.UnauthorizedError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.auth.token("tenantName", {
@@ -144,20 +135,17 @@ export class AuthClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).login,
-                `${core.url.encodePathParam(tenantName, errors.CortiError)}/protocol/openid-connect/token`,
+                `${core.url.encodePathParam(tenantName)}/protocol/openid-connect/token`,
             ),
             method: "POST",
             headers: _headers,
             contentType: "application/x-www-form-urlencoded",
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             requestType: "form",
-            body: mergeAdditionalBodyParameters(
-                serializers.AuthTokenRequestBody.jsonOrThrow(request, {
-                    unrecognizedObjectKeys: "strip",
-                    omitUndefined: true,
-                }),
-                requestOptions?.additionalBodyParameters,
-            ),
+            body: serializers.AuthTokenRequestBody.jsonOrThrow(request, {
+                unrecognizedObjectKeys: "strip",
+                omitUndefined: true,
+            }),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,

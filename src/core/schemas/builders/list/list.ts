@@ -52,9 +52,7 @@ function validateAndTransformArray<Raw, Parsed>(
         if (item.ok) {
             result.push(item.value);
         } else {
-            for (const error of item.errors) {
-                errors.push(error);
-            }
+            errors.push(...item.errors);
         }
     }
 

@@ -16,6 +16,6 @@ export class UnprocessableEntityError extends errors.CortiError {
             Error.captureStackTrace(this, this.constructor);
         }
 
-        this.name = "UnprocessableEntityError";
+        this.name = this.constructor.name;
     }
 }

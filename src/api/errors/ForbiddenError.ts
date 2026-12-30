@@ -16,6 +16,6 @@ export class ForbiddenError extends errors.CortiError {
             Error.captureStackTrace(this, this.constructor);
         }
 
-        this.name = "ForbiddenError";
+        this.name = this.constructor.name;
     }
 }

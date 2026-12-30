@@ -1,7 +1,7 @@
 {
     "cliVersion": "5.258.0",
     "generatorName": "fernapi/fern-typescript-node-sdk",
-    "generatorVersion": "3.111.1",
+    "generatorVersion": "3.54.0",
     "generatorConfig": {
         "namespaceExport": "Corti",
         "noSerdeLayer": false,
@@ -11,9 +11,26 @@
         "generateSubpackageExports": false,
         "inlinePathParameters": false,
         "extraDevDependencies": {
-            "@faker-js/faker": "^10.5.0"
+            "@faker-js/faker": "^10.5.0",
+            "vitest": "^4.1.12",
+            "@types/node": "^20.0.0"
         },
         "packageJson": {
+            "pnpm": {
+                "overrides": {
+                    "vite": "^7.3.8",
+                    "postcss": "^8.5.23",
+                    "nanoid": "^3.3.18",
+                    "picomatch@2": "^2.3.2",
+                    "picomatch@4": "^4.0.4",
+                    "fast-uri": "^3.1.9",
+                    "browserslist": "^4.28.7",
+                    "baseline-browser-mapping": "^2.11.0",
+                    "terser": "^5.51.3",
+                    "semver": "^7.8.6",
+                    "source-map-js": "^1.2.2"
+                }
+            },
             "scripts": {
                 "test:integration": "pnpm test:integration:main && pnpm test:integration:empty-state",
                 "test:integration:main": "vitest run --config vitest.integration.config.mts --project integration",
@@ -34,10 +51,6 @@
             }
         }
     },
-    "originGitCommit": "60686807f3da6b5c1a8b9d48ef62314e4c50d98e",
-    "originGitCommitIsDirty": false,
-    "invokedBy": "ci",
-    "requestedVersion": "0.0.0-dev",
-    "ciProvider": "github",
+    "originGitCommit": "002095e6ebca68e6a30332a535d8002da0956fa5",
     "sdkVersion": "0.0.0-dev"
 }

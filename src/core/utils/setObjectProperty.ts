@@ -1,13 +1,12 @@
 /**
- * Returns a copy of object with the value at path set. If a portion of path doesn’t exist it’s created.
- * Each object along path is shallow-copied, so the original object (and any nested objects it
- * shares with the copy) is never modified. This is inspired by Lodash's set function, but is
- * simplified to accommodate our use case. For more details, see https://lodash.com/docs/4.17.15#set.
+ * Sets the value at path of object. If a portion of path doesn’t exist it’s created. This is
+ * inspired by Lodash's set function, but is simplified to accommodate our use case.
+ * For more details, see https://lodash.com/docs/4.17.15#set.
  *
- * @param object The object to copy.
+ * @param object The object to modify.
  * @param path The path of the property to set.
  * @param value The value to set.
- * @return Returns the updated copy of object.
+ * @return Returns object.
  */
 export function setObjectProperty<T extends object>(object: T, path: string, value: any): T {
     if (object == null) {
@@ -20,19 +19,15 @@ export function setObjectProperty<T extends object>(object: T, path: string, val
         return object;
     }
 
-    const result: Record<string, any> = { ...object };
-    let current: Record<string, any> = result;
+    let current: Record<string, any> = object;
     for (let i = 0; i < keys.length - 1; i++) {
         const key = keys[i];
         if (key == null) {
             // Unreachable.
             continue;
         }
-        const next = current[key];
-        if (Array.isArray(next)) {
-            current[key] = [...next];
-        } else {
-            current[key] = next != null && typeof next === "object" ? { ...next } : {};
+        if (!current[key] || typeof current[key] !== "object") {
+            current[key] = {};
         }
         current = current[key] as Record<string, any>;
     }
@@ -40,9 +35,9 @@ export function setObjectProperty<T extends object>(object: T, path: string, val
     const lastKey = keys[keys.length - 1];
     if (lastKey == null) {
         // Unreachable.
-        return result as T;
+        return object;
     }
 
     current[lastKey] = value;
-    return result as T;
+    return object;
 }

@@ -16,6 +16,6 @@ export class UnauthorizedError extends errors.CortiError {
             Error.captureStackTrace(this, this.constructor);
         }
 
-        this.name = "UnauthorizedError";
+        this.name = this.constructor.name;
     }
 }

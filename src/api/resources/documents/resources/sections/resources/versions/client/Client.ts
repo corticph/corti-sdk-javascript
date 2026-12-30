@@ -7,7 +7,6 @@ import {
 } from "../../../../../../../../BaseClient.js";
 import { mergeHeaders, mergeOnlyDefinedHeaders } from "../../../../../../../../core/headers.js";
 import * as core from "../../../../../../../../core/index.js";
-import { mergeAdditionalBodyParameters } from "../../../../../../../../core/requestBody.js";
 import { handleNonStatusCodeError } from "../../../../../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../../../../../errors/index.js";
 import * as serializers from "../../../../../../../../serialization/index.js";
@@ -33,8 +32,6 @@ export class VersionsClient {
      * @param {VersionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Corti.NotFoundError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.documents.sections.versions.list("sectionID")
@@ -61,11 +58,11 @@ export class VersionsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `documents/sections/${core.url.encodePathParam(sectionID, errors.CortiError)}/versions/`,
+                `documents/sections/${core.url.encodePathParam(sectionID)}/versions/`,
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -115,8 +112,6 @@ export class VersionsClient {
      *
      * @throws {@link Corti.BadRequestError}
      * @throws {@link Corti.NotFoundError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.documents.sections.versions.create("sectionID", {
@@ -147,20 +142,17 @@ export class VersionsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `documents/sections/${core.url.encodePathParam(sectionID, errors.CortiError)}/versions/`,
+                `documents/sections/${core.url.encodePathParam(sectionID)}/versions/`,
             ),
             method: "POST",
             headers: _headers,
             contentType: "application/json",
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             requestType: "json",
-            body: mergeAdditionalBodyParameters(
-                serializers.documents.sections.GuidedSectionsCreateVersionRequest.jsonOrThrow(request, {
-                    unrecognizedObjectKeys: "strip",
-                    omitUndefined: true,
-                }),
-                requestOptions?.additionalBodyParameters,
-            ),
+            body: serializers.documents.sections.GuidedSectionsCreateVersionRequest.jsonOrThrow(request, {
+                unrecognizedObjectKeys: "strip",
+                omitUndefined: true,
+            }),
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -211,8 +203,6 @@ export class VersionsClient {
      * @param {VersionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Corti.NotFoundError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.documents.sections.versions.get("sectionID", "versionID")
@@ -241,11 +231,11 @@ export class VersionsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `documents/sections/${core.url.encodePathParam(sectionID, errors.CortiError)}/versions/${core.url.encodePathParam(versionID, errors.CortiError)}`,
+                `documents/sections/${core.url.encodePathParam(sectionID)}/versions/${core.url.encodePathParam(versionID)}`,
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -294,8 +284,6 @@ export class VersionsClient {
      * @param {VersionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Corti.NotFoundError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.documents.sections.versions.delete("sectionID", "versionID")
@@ -324,11 +312,11 @@ export class VersionsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `documents/sections/${core.url.encodePathParam(sectionID, errors.CortiError)}/versions/${core.url.encodePathParam(versionID, errors.CortiError)}`,
+                `documents/sections/${core.url.encodePathParam(sectionID)}/versions/${core.url.encodePathParam(versionID)}`,
             ),
             method: "DELETE",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -368,8 +356,6 @@ export class VersionsClient {
      * @param {VersionsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Corti.NotFoundError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.documents.sections.versions.publish("sectionID", "versionID")
@@ -398,11 +384,11 @@ export class VersionsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `documents/sections/${core.url.encodePathParam(sectionID, errors.CortiError)}/versions/${core.url.encodePathParam(versionID, errors.CortiError)}/publish`,
+                `documents/sections/${core.url.encodePathParam(sectionID)}/versions/${core.url.encodePathParam(versionID)}/publish`,
             ),
             method: "POST",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,

@@ -97,7 +97,13 @@ describe("InteractionsClient", () => {
 
         const rawResponseBody = { key: "value" };
 
-        server.mockEndpoint().get("/interactions/").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+        server
+            .mockEndpoint({ once: false })
+            .get("/interactions/")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
 
         await expect(async () => {
             return await client.interactions.list();
@@ -118,7 +124,13 @@ describe("InteractionsClient", () => {
 
         const rawResponseBody = { requestid: "requestid", status: 1, type: "type", detail: "detail" };
 
-        server.mockEndpoint().get("/interactions/").respondWith().statusCode(504).jsonBody(rawResponseBody).build();
+        server
+            .mockEndpoint({ once: false })
+            .get("/interactions/")
+            .respondWith()
+            .statusCode(504)
+            .jsonBody(rawResponseBody)
+            .build();
 
         await expect(async () => {
             return await client.interactions.list();

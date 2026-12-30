@@ -5,8 +5,6 @@ import * as errors from "../../errors/index.js";
 import type * as Corti from "../index.js";
 
 export class InternalServerError extends errors.CortiError {
-    public declare readonly body: Corti.ErrorResponse;
-
     constructor(body: Corti.ErrorResponse, rawResponse?: core.RawResponse) {
         super({
             message: "InternalServerError",
@@ -19,6 +17,6 @@ export class InternalServerError extends errors.CortiError {
             Error.captureStackTrace(this, this.constructor);
         }
 
-        this.name = "InternalServerError";
+        this.name = this.constructor.name;
     }
 }

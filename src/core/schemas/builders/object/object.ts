@@ -260,9 +260,7 @@ function validateAndTransformObject<Transformed>({
                 transformed[property.transformedKey] = value.value;
             } else {
                 transformed[preTransformedKey] = preTransformedItemValue;
-                for (const error of value.errors) {
-                    errors.push(error);
-                }
+                errors.push(...value.errors);
             }
         } else {
             switch (unrecognizedObjectKeys) {

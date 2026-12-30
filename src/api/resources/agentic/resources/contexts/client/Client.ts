@@ -29,6 +29,8 @@ export class ContextsClient {
     }
 
     /**
+     * @beta This endpoint is in pre-release and may change.
+     *
      * Returns the context's metadata together with its `tasks`, oldest first.
      * Each task carries its full message `history`; the user's prompt for a
      * task is the `ROLE_USER` message within that task's history (there is no
@@ -40,8 +42,6 @@ export class ContextsClient {
      *
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.contexts.get("ctx.0192f4c8-3d6b-7c4f-a02b-4d9e7f3c8b51")
@@ -74,15 +74,11 @@ export class ContextsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }), errors.CortiError)}`,
+                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }))}`,
             ),
             method: "GET",
             headers: _headers,
-            queryString: core.url
-                .queryBuilder()
-                .addMany(_queryParams)
-                .mergeAdditional(requestOptions?.queryParams)
-                .build(),
+            queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -121,13 +117,13 @@ export class ContextsClient {
     }
 
     /**
+     * @beta This endpoint is in pre-release and may change.
+     *
      * @param {Corti.CommonContextIdValue} contextId - Context identifier (prefixed UUIDv7).
      * @param {ContextsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.contexts.delete("ctx.0192f4c8-3d6b-7c4f-a02b-4d9e7f3c8b51")
@@ -154,11 +150,11 @@ export class ContextsClient {
             url: core.url.join(
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)).base,
-                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }), errors.CortiError)}`,
+                `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }))}`,
             ),
             method: "DELETE",
             headers: _headers,
-            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            queryParameters: requestOptions?.queryParams,
             timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
             maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
             abortSignal: requestOptions?.abortSignal,
@@ -193,6 +189,8 @@ export class ContextsClient {
     }
 
     /**
+     * @beta This endpoint is in pre-release and may change.
+     *
      * Returns the execution traces for the context — LLM calls, tool
      * executions, and token usage — in OpenInference format. Traces are
      * ordered newest-first and paginated; each page returns up to `pageSize`
@@ -205,8 +203,6 @@ export class ContextsClient {
      * @throws {@link Corti.BadRequestError}
      * @throws {@link Corti.UnauthorizedError}
      * @throws {@link Corti.NotFoundError}
-     * @throws {@link errors.CortiError}
-     * @throws {@link errors.CortiTimeoutError}
      *
      * @example
      *     await client.agentic.contexts.trace("ctx.0192f4c8-3d6b-7c4f-a02b-4d9e7f3c8b51")
@@ -236,15 +232,11 @@ export class ContextsClient {
                     url: core.url.join(
                         (await core.Supplier.get(this._options.baseUrl)) ??
                             (await core.Supplier.get(this._options.environment)).base,
-                        `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }), errors.CortiError)}/trace`,
+                        `agentic/contexts/${core.url.encodePathParam(serializers.CommonContextIdValue.jsonOrThrow(contextId, { omitUndefined: true }))}/trace`,
                     ),
                     method: "GET",
                     headers: _headers,
-                    queryString: core.url
-                        .queryBuilder()
-                        .addMany(_queryParams)
-                        .mergeAdditional(requestOptions?.queryParams)
-                        .build(),
+                    queryParameters: { ..._queryParams, ...requestOptions?.queryParams },
                     timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
                     maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
                     abortSignal: requestOptions?.abortSignal,
